@@ -8,28 +8,28 @@
   "kesif1": {
     "baslik": "KEŞİF 1 · KEREM'İ BUL",
     "yonerge": "Kerem'in kapsülü radarda görünmüyor. Telsizden gelen bilgiyle onu bulmaya çalış.",
-    "kerem": "Kapsülüm saatte 500 km sürat ile gidiyor, ayrılalı 30 dakika oldu. Beni bulun!",
-    "surat": 500,
-    "sureDk": 30,
+    "kerem": "Kapsülüm saatte 250 km sürat ile gidiyor, ayrılalı 1 saat oldu. Beni bulun!",
+    "surat": 250,
+    "sureDk": 60,
     "yonDerece": 45,
     "yonAdi": "kuzeydoğu",
     "tahmin": {
       "soru": "Bu bilgiyle Kerem'in yerini bulabilir miyiz?",
       "secenekler": [
-        { "metin": "Evet: 30 dakikada 250 km gitmiş, yeri belli", "dogru": false, "yanilgi": "M_SURAT_HIZ_AYNI" },
+        { "metin": "Evet: 1 saatte 250 km gitmiş, yeri belli", "dogru": false, "yanilgi": "M_SURAT_HIZ_AYNI" },
         { "metin": "Hayır: hangi yöne gittiğini de bilmeliyiz", "dogru": true }
       ]
     },
-    "uzaklik": "500 km/h ile 30 dakika: Kerem 250 km uzakta. Ama hangi yönde? Kesikli çember, 250 km uzaktaki bütün noktalar.",
+    "uzaklik": "250 km/h ile 1 saat: Kerem 250 km uzakta. Ama hangi yönde? Kesikli çember, 250 km uzaktaki bütün noktalar.",
     "yonergeArama": "Haritada bir noktaya dokun: arama dronu oraya gitsin. 3 dronun var.",
     "bos": "Dron {no}: burada yok. Çemberin üzerinde daha çok nokta var…",
     "sansli": "Bulduk! Ama şans eseri: aynı uzaklıkta sonsuz nokta vardı.",
     "yonGeldi": "Pusulam düzeldi! Kuzeydoğuya gidiyorum!",
     "yonergeYonlu": "Şimdi turuncu ok Kerem'in gidiş yönünü gösteriyor. Dronu nereye göndereceksin?",
-    "bulundu": "Bulduk! 500 km/h tek başına yetmedi. 500 km/h ve kuzeydoğu birlikte yetti. Sürate yön eklenince ona hız deniyor.",
+    "bulundu": "Bulduk! 250 km/h tek başına yetmedi. 250 km/h ve kuzeydoğu birlikte yetti. Sürate yön eklenince ona hız deniyor.",
     "iska": "Burada yok. Turuncu okun gösterdiği yönde, 250 km uzakta olmalı.",
     "ipuclari": [
-      "Kerem bize iki bilgi verdi: saatte 500 km gidiyor ve 30 dakikadır yolda. Bu iki bilgi \"ne kadar uzakta\" sorusunu yanıtlar. Peki \"nerede\" sorusunu da yanıtlar mı?",
+      "Kerem bize iki bilgi verdi: saatte 250 km gidiyor ve 1 saattir yolda. Bu iki bilgi \"ne kadar uzakta\" sorusunu yanıtlar. Peki \"nerede\" sorusunu da yanıtlar mı?",
       "Okul bahçesinde arkadaşın \"Beni 5 m ötede bul\" dese, hangi yöne yürürdün? 5 m uzaktaki bütün noktalar bir çember oluşturur; çemberin her noktası aynı uzaklıktadır.",
       "Önce tahmin kartlarından yön bilgisinin eksik olduğunu söyleyeni seç. Yön geldikten sonra kesikli çemberin turuncu okla kesiştiği noktaya dokun."
     ]
@@ -153,8 +153,8 @@
         "Kütle yönsüzdür: kartı YÖNSÜZ (skaler) yap."
       ],
       "Hız": [
-        "Kerem'i bulmak için yalnızca \"saatte 500 km\" yetmiş miydi? Ne eklenince bulabildin?",
-        "Sürate yön eklenince hız oluyordu: \"saatte 500 km, kuzeydoğuya\". Yön, hızın bir parçasıdır.",
+        "Kerem'i bulmak için yalnızca \"saatte 250 km\" yetmiş miydi? Ne eklenince bulabildin?",
+        "Sürate yön eklenince hız oluyordu: \"saatte 250 km, kuzeydoğuya\". Yön, hızın bir parçasıdır.",
         "Hız yönlüdür: kartı YÖNLÜ (vektörel) yap."
       ],
       "Sıcaklık": [
@@ -168,7 +168,7 @@
         "Kuvvet yönlüdür: kartı YÖNLÜ (vektörel) yap."
       ],
       "Sürat": [
-        "Kerem \"saatte 500 km\" dediğinde yönünü de söylemiş miydi? Bu bilgiyle onu bulabilmiş miydin?",
+        "Kerem \"saatte 250 km\" dediğinde yönünü de söylemiş miydi? Bu bilgiyle onu bulabilmiş miydin?",
         "Sürat yalnızca ne kadar hızlı gidildiğini söyler. Arabadaki \"hız göstergesi\" aslında sürati gösterir: bir sayı, ok yok.",
         "Sürat yönsüzdür: kartı YÖNSÜZ (skaler) yap. Hızla karıştırma: hız, sürat ile yönün birlikte verilmesidir."
       ],

@@ -192,12 +192,12 @@ Her bölüm aynı üç adımı izler:
 
 ### Bölüm 2 — Kör Pusula (FİZ.9.2.2)
 - **Sahne:** Navigasyon köprüsü; istasyon yavaşça sürükleniyor.
-- **Keşif:** Kerem telsizden "Kapsül saatte 500 km ile gidiyor, beni bulun!" der. Oyuncu bu bilgiyle kapsülü bulamaz; yön eklenince bulur.
+- **Keşif:** Kerem telsizden "Kapsül saatte 250 km ile gidiyor, beni bulun!" der. Oyuncu bu bilgiyle kapsülü bulamaz; yön eklenince bulur.
 - **Görev:** Tarayıcıyla 10 nicelik "yön gerekir / gerekmez" diye etiketlenir. Her yanlış etiket rota çiziminde sapma olarak geri döner.
 - **Başarı:** Etiketlemeyi tamamlamak + bir sürat–hız çiftini kendi cümlesiyle karşılaştırmak.
 - **Diyalog:** Kerem: "Sürat, hız, ne fark eder?" — Elif: "Sana 'beni 5 km ötede bul' desem, nereye giderdin?"
 - **Uygulanan akış (`bolum2.json`):**
-  - *Keşif 1 · Kerem'i bul:* "500 km/h, 30 dk" bilgisiyle tahmin kartı (`M_SURAT_HIZ_AYNI`). ARGE uzaklığı (250 km) hesaplar; radarda olası konumlar bir çember olarak çizilir. 3 arama dronu çemberde rastgele noktaları dener (şans eseri bulma da mümkün ve dürüstçe söylenir). Ardından Kerem yön verir (kuzeydoğu); turuncu hız oku çizilir, dron tek noktaya gönderilir. "Hız" adı bu anda verilir.
+  - *Keşif 1 · Kerem'i bul:* "250 km/h, 1 saat" bilgisiyle tahmin kartı (`M_SURAT_HIZ_AYNI`). ARGE uzaklığı (250 km) hesaplar; radarda olası konumlar bir çember olarak çizilir. 3 arama dronu çemberde rastgele noktaları dener (şans eseri bulma da mümkün ve dürüstçe söylenir). Ardından Kerem yön verir (kuzeydoğu); turuncu hız oku çizilir, dron tek noktaya gönderilir. "Hız" adı bu anda verilir.
   - *Keşif 2 · Yön ekle:* Kuvvet, kütle, yer değiştirme, sıcaklık için "kuzeye / güneye" karşılaştırması; tahmin (değişir/değişmez), sonra canlandırma. Kuvvet: durgun kapsül hızlanır; yer değiştirme: kapsül 3 km gider; kütle ve sıcaklık: iki kapsül aynı ("="). Yanlış tahminler: `M_YON_ONEMSIZ`, `M_KUTLE_YONLU`, `M_SKALER_YONLU`.
   - *Genelleme:* "Skaler" ve "vektörel" adları burada verilir; "kütle gibi" çeldiricisi `M_KUTLE_YONLU`.
   - *Görev · Rota tarayıcısı:* 10 nicelik (5 skaler, 5 vektörel) dokunarak YÖNLÜ/YÖNSÜZ etiketlenir (renk + desen: turuncu ok / gri nokta). ROTAYI ÇİZ: her nicelik rotanın bir parçası; yanlış etiketli parça 28° sapar ve kırmızı noktayla adı yazılır. Hatasız rota Kerem'e ulaşınca Kerem "Sürat, hız, ne fark eder?" diye sorar; öğrenci kendi cümlesiyle cevaplar (anahtar sözcük: yön + sürat/hız; deftere öğretmen onayı bekler).

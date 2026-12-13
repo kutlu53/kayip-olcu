@@ -128,7 +128,7 @@ export default class Level2KorPusula extends BolumTemel {
       keremYazi.setText(`Kerem: "${k.yonGeldi}"`);
       this.yonerge(k.yonergeYonlu);
       okCiz(ciz, radar.cx, radar.cy, radar.cx + ux * 110, radar.cy + uy * 110, STILLER.vektor);
-      this.yazi(radar.cx + ux * 60 + 14, radar.cy + uy * 60 + 4, `500 km/h · ${k.yonAdi}`, { fontSize: '14px', fontStyle: 'bold', color: VEKTOR, backgroundColor: 'rgba(5,7,13,0.8)', padding: { x: 4, y: 2 } });
+      this.yazi(radar.cx + ux * 60 + 14, radar.cy + uy * 60 + 4, `${k.surat} km/h · ${k.yonAdi}`, { fontSize: '14px', fontStyle: 'bold', color: VEKTOR, backgroundColor: 'rgba(5,7,13,0.8)', padding: { x: 4, y: 2 } });
       dronYazi.setText('Dron: hazır');
     };
 
