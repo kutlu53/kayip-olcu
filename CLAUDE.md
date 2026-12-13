@@ -1,7 +1,7 @@
 # Kayıp Ölçü — Proje Bilgi Dosyası (Claude Code için)
 
 > Bu dosya projenin tek kaynak belgesidir. Repo köküne `CLAUDE.md` adıyla koyarsan Claude Code her oturumda otomatik okur.
-> Son güncelleme: 3 Kasım 2026
+> Son güncelleme: 13 Aralık 2026
 
 ---
 
@@ -139,6 +139,7 @@ Her bölüm aynı üç adımı izler:
 **Farklılaştırma**
 
 - **Destek:** Komutan Elif'in 3 kademeli ipucu: (1) yönlendirici soru → (2) benzer bir örnek → (3) çözümün ilk adımı. İpucu kullanımı öğretmene raporlanır ama puan düşürmez.
+  - **Bağlama göre ipucu (karar, 13 Aralık 2026):** İpucu, öğrencinin o an uğraştığı öğeye göre gelir: Bölüm 1'de seçili sensör (`sensorIpuclari`), birim çözücüdeki birim (`birimIpuclari`), Newton sorusu (`newtonIpuclari`); Bölüm 2'de deney (`deneyler[].ipuclari`) ve rota tarayıcısında son dokunulan ya da rota sapınca hâlâ yanlış etiketli nicelik (`nicelikIpuclari`); Bölüm 3'te deney ve senaryo (`ipuclari`); Bölüm 4'te tahmin edilen örnek, ıskanın türü (`iskaIpuclari`: alt/üst), bileşen hatasının türü (`bilesenIpuclari`: eksen/yön/toplam) ve kenetlenme sonucu (`iticiIpuclari`); Bölüm 5'te alarm (`alarmIpuclari`), Kerem'in sorusu, şiddet tahmini, panoda seçili kuvvet (`kuvvetIpuclari`) ve karşılaştırma hatası (şiddet/menzil); Bölüm 6'da rota, tanım ve senaryo; Bölüm 7'de parça, kontrol kartı ve itici hatası (sapma/fazla/az). Öğe değişince kademe 1'den başlar. Bağlam yoksa adımın genel `ipuclari` verilir (`IpucuSistemi.baglamAyarla`). İpuçları keşif bitmeden kavramın adını vermez.
 - **Zenginleştirme (fen lisesi modu):** Bileşenlere ayırmada açı değerleri ve sin/cos açılır; süre baskılı bonus görevler eklenir.
 
 **Programlar arası bileşenler:** sabır ve sorumluluk (istasyonu terk etmeme seçimi), dijital ve veri okuryazarlığı (Gözlem Defteri tabloları), kariyer farkındalığı (TUA, ASELSAN, TÜBİTAK göndermeleri).
@@ -167,7 +168,7 @@ Her bölüm aynı üç adımı izler:
 **Geri bildirim kuralları**
 
 - Yanlış cevap → fiziksel sonuç animasyonu (örn. kapsül rotadan sapar) + ARGE'nin "neden?" diye soran bir cümlesi. Can kaybı veya oyun sonu yok.
-- İki ardışık hata → Komutan Elif ilk ipucunu kendiliğinden önerir.
+- İki ardışık hata → Komutan Elif ilk ipucunu kendiliğinden önerir; o öğeye özel ipucu varsa ilk kademeyi doğrudan söyler (telemetride `ayrinti: "… (kendiliğinden)"`).
 - Doğru cevap → sistem açılır, kısa bir görsel ödül; ARGE kuralı oyuncunun kendi cümlesiyle tekrar eder.
 
 **Ödül yapısı:** Puan yerine 7 "sistem rozeti" ve isabet yıldızları (ilk denemede doğru = 3 yıldız). Liderlik tablosu yok; öne çıkan şey rekabet değil iş birliği.
@@ -183,7 +184,7 @@ Her bölüm aynı üç adımı izler:
 - **Başarı:** 12 nicelikten en az 11'i doğru yuvada.
 - **Diyalog:** ARGE: "Newton… Bu bir bilim insanı mı, bir birim mi? İkisi de mi? Kafam karıştı."
 - **Uygulanan akış (`bolum1.json`):**
-  - *Keşif 1 · Sensör ekranları:* 8 ölçüme (293 K, 7200 kg, 12 m, 5520 s, 7660 m/s, 400 N, 101 300 Pa, 3 600 000 J) birim verilir; önce ekran sonra birim ya da tersi. Yanlış birimde ARGE ölçümü o birimle okur ("Kapsülün kütlesi 7200 metre mi? Bir kilogram ne kadar uzun?"). Ardından "N nedir: nicelik mi, birim mi?" kartı (`M_BIRIM_NICELIK`).
+  - *Keşif 1 · Kontrol odası (karar, 13 Aralık 2026: birinci şahıs, derinlikli 2D görünüm):* Öğrenci kaskının vizöründen bakar (`ui/IlkSahis.js`). Önce koridor: kapıya dokununca tutunma rayından çekerek süzülür, kapı duvara kayar (mikro yerçekiminde yürünmez; adım sallantısı yok). Oda ekrandan geniştir; ◀ ▶, sürükleme ya da ok tuşlarıyla bakılır, katmanlar farklı hızda kayar (pencere duvarı 0,75, konsol 1, ön plan 1,3) ve alttaki şeritte göstergelerin durumu görünür. Sekiz gerçek gösterge (`art/KontrolOdasi.js`): kabin sıcaklığı (termometre) 293 K, tıbbi kapsülün kütlesi (terazi) 7200 kg, koridor uzunluğu (lazer ölçer) 12 m, yörünge periyodu (süresi) (kadran) 5520 s, istasyonun sürati (hız göstergesi) 7660 m/s, ana itici kuvveti (yük çubuğu) 400 N, kabin basıncı (manometre) 101 300 Pa, pil enerjisi (pil) 3 600 000 J. Sayı görünür, birim plakası "??" yanıp söner. Göstergeye dokununca yanına süzülünür (yakın katmanlar daha çok büyür), yakın planda birim seçilir; Esc ya da "◀ Odaya dön" geri getirir. Yanlış birimde plaka kıvılcım çıkarır ve ARGE ölçümü o birimle okur ("Kapsülün kütlesi 7200 metre mi? Bir kilogram ne kadar uzun?"); doğruda gösterge canlanır, çevresi aydınlanır. Yerleşim, alet ve ibre değerleri `bolum1.json` → `kesif1.gostergeler`. İpucu son yaklaşılan göstergeye göre gelir. Sekizi bitince "N nedir: nicelik mi, birim mi?" kartı (`M_BIRIM_NICELIK`).
   - *Keşif 2 · Birim çözücü:* m/s, m², N, kg, J ve K için parçalar seçilir. N ve J için arşiv satırı verilir. N'ye "Parçalanamaz" demek `M_KUVVET_TEMEL`. Sonuçlar "başka birimlerden oluşanlar / parçalanamayanlar" diye iki sütunda kendiliğinden ayrışır; "temel/türetilmiş" adları henüz verilmez.
   - *Genelleme:* Adlar bu adımda verilir, kuralı öğrenci kurar. "kuvvet gibi" çeldiricisi `M_KUVVET_TEMEL`.
   - *Görev · SI çekirdeği:* 7 iç yuva (temel), 5 dış yuva (türetilmiş), 12 kart (birimleri ve N, Pa, J'nin açılımları verilir). Sürükle-bırak ya da dokun-dokun. Bağımlılık kilidi: türetilmiş nicelik dış halkaya ancak gerekli temel nicelikler iç halkadayken takılır; temel nicelik çekilince ona bağlı türetilmişler düşer. 12 yuva dolunca BAŞLAT; yanlış yuvalar kıvılcım çıkarır. Yıldız kuralı Bölüm 4 ile aynı (görev hataları).
@@ -360,6 +361,12 @@ Kurallar:
 4. **Silüet ve ekran:** Karakterler ya kenar ışıklı silüet ya da ekran/hologram görüntüsü olarak çizilir. Bu kodla üretime uygundur ve hikâyede de gerekçesi vardır: istasyonda yalnızca oyuncu ve başka bölmedeki yaralı Elif kalmıştır, diğerleri uzaktadır.
 5. **3 tonlu gölgeleme:** Portre ve nesneler ışık, orta ton ve gölge olmak üzere üç tonla, gradyan geçişlerle çizilir.
 
+**Canlı görünüm (karar, 13 Aralık 2026; varsayılan):** Uygulama geri bildirimi üzerine oynanış ekranları daha aydınlık ve renkli. Ayarlar → Görünüm: **Canlı** / **Sinematik** (sonraki ekranda uygulanır).
+- Canlı'da her ekranın arkasında kendi renginde bir bulutsu zemin var (`art/CanliZemin.js`: menü, harita ve 7 bölümün her biri farklı ton; tohumlu, her açılışta aynı). Yıldız alanı ve bölüm arka plan çizimi daha görünür.
+- Paneller, kartlar ve ekranlar koyu siyah yerine lacivert-mor zeminli, kenarları daha belirgin (`colors.js`: `zemin(ad)`, `canliMi()`). Yeni dolgu yazarken sabit renk yerine `zemin('panel' | 'kart' | 'ekran')` kullan.
+- Bölüm 1 kartlarında ölçü aleti simgeleri (`ui/Simgeler.js`: termometre, terazi, cetvel, saat, hız göstergesi, itici, manometre, pil…; `NICELIK_SIMGESI`). Simgeler camgöbeği tonda, vektör renklerini kullanmaz.
+- Zeminler turuncu, doygun mavi ve yeşilden uzak tutulur (§10.5). Ara sahneler ve `guc` ışık mantığı değişmedi; Sinematik görünüm eski karanlık istasyondur.
+
 ### 10.2 Karakterlerin görünümü
 
 | Karakter | Görünüm | Ayrıntı |
@@ -462,9 +469,13 @@ Bilim kurgu yalnızca mekandır; görseller de gerçek fiziğe uyar (§0):
 ### 10.8 Arayüz ve ses
 
 - **Arayüz:** Yarı saydam hologram cam paneller, ince camgöbeği kenarlar. Dokunma hedefleri en az 48 px, yüksek kontrast, disleksiye uygun yazı tipi seçeneği.
-- **Müzik:** Sakin ambient keşif müziği; geri sayım yaklaştıkça tempo artar; finalde tema müziği.
+- **Müzik (karar, 13 Aralık 2026: her ekranın kendi hareketli teması):** Kodla çalınan ritimli parçalar (davul, bas, arpej, ped, melodi; `systems/Muzik.js`). Notalar `src/data/muzik.json` içinde: ana tema (menü ve Final `F`), harita (açılan sistem arttıkça arpej ve melodi katmanı eklenir) ve 7 bölümün her biri farklı tempo, ton ve dizide. Melodi her üçüncü turda susar. Ara sahneler sinematik ortam müziğini çalar (`cutscenes.json`'da `"muzik"` alanı ile tema seçilebilir). Ayarlar → Müzik: Hareketli / Sakin (her yerde ortam müziği; geri sayım yaklaştıkça nabız hızlanır) / Kapalı. Konuşurken müzik kısılır.
 - **Ses efektleri:** Sert alarm yerine fiziksel sesler (kenetlenme kilidi, motor homurtusu, metal gerilmesi).
-- **Seslendirme (karar, 3 Kasım 2026): tarayıcının konuşma motoru** (Web Speech API, `SesliOkuma.js`); ses kaydı alınmaz. Elif → Microsoft Emel (kadın, Edge, çevrim içi), Kerem ve Dr. Feza → Microsoft Ahmet (Edge, çevrim içi), ARGE → Microsoft Tolga (Windows'ta yerel, çevrim dışı; mekanik tınısı ARGE'ye uyar, `guc` arttıkça hızı ve perdesi doğallaşır). Tercih edilen ses yoksa ya da internet yoksa cihazdaki yerel Türkçe ses kullanılır, karakterler hız/perdeyle ayrışır; Türkçe ses hiç yoksa yalnızca altyazı kalır. Chrome'un kendi çevrim içi seslerinde Türkçe yoktur. Okunan metinde birimler sözcüğe çevrilir (`konusmaMetni`: "9,8 m/s²" → "9,8 metre bölü saniye kare"). Ara sahne altyazısının süresine sığsın diye hız gerektiği kadar artar. Konuşurken müzik kısılır. Tüm diyaloglarda altyazı var.
+- **Seslendirme (karar, 3 Kasım 2026): tarayıcının konuşma motoru** (Web Speech API, `SesliOkuma.js`); ses kaydı alınmaz. Elif → Microsoft Emel (kadın, Edge, çevrim içi), Kerem ve Dr. Feza → Microsoft Ahmet (Edge, çevrim içi), ARGE → Microsoft Tolga (Windows'ta yerel, çevrim dışı; mekanik tınısı ARGE'ye uyar, `guc` arttıkça perdesi doğallaşır). Tercih edilen ses yoksa ya da internet yoksa cihazdaki yerel Türkçe ses kullanılır, karakterler perdeyle ayrışır; Türkçe ses hiç yoksa yalnızca altyazı kalır. Chrome'un kendi çevrim içi seslerinde Türkçe yoktur. Okunan metinde birimler sözcüğe çevrilir (`konusmaMetni`: "9,8 m/s²" → "9,8 metre bölü saniye kare"). Konuşurken müzik kısılır. Tüm diyaloglarda altyazı var.
+- **Uygulama geri bildirimi (karar, 13 Aralık 2026):**
+  - **Sabit okuma hızı:** Bütün karakterler, bütün bölümler ve ara sahneler aynı hızla okunur (Ayarlar → Okuma hızı: Yavaş 0,85 / Normal 1 / Hızlı 1,15). Ara sahnede okuma hızlanmaz: bir altyazı öncekinin okunması gerçekten bitince başlar, panel konuşma bitene kadar uzar (en fazla 8 sn bekler).
+  - **Anlatıcı (erkek ses):** Yönergeleri, tahmin sorularını ve şıklarını, Bölüm 7'deki evet/hayır sorularını ve ara sahne başlıklarını (ör. "Bölüm 1, uyanış") okur (`Anlatici`: Ahmet, yoksa Tolga). Karakterlerin önüne geçmez: konuşma bitince başlar; öğrenci bu arada yeni bir soruya geçtiyse eski metni okumaz. Elif kadın sesinde kalır.
+  - **Karaoke vurgusu:** Okunan kısım sarıya (`#FFD23F`) döner (`ui/Karaoke.js`): aynı biçemle çizilen sarı kopya yazı, metnin okunan sözcüğe kadarki kısmını gösterir. Sözcük konumu tarayıcının `boundary` olayından gelir; olay yoksa okuma hızından tahmin edilir. Ekrandaki "m/s" ile okunan "metre bölü saniye" arasındaki eşleme `sozcukHaritasi` ile yapılır. Üst çubuktaki hoparlör düğmesi yönergeyi ve açık soruyu yeniden okur.
 - **Telif:** Müzik ve efektler telifsiz kütüphanelerden veya özgün üretim; görseller kodla üretildiği için görsel telif sorunu yoktur.
 
 ---
@@ -528,7 +539,8 @@ kayip-olcu/
 │  │  ├─ Notebook.js          ← Gözlem Defteri içeriği + PDF (sayfalar tuvale çizilir, jsPDF'e resim olarak eklenir)
 │  │  ├─ Telemetry.js         ← olay kaydı (bkz. olay şeması), CSV dışa/içe aktarım
 │  │  ├─ Rapor.js             ← öğretmen panosu hesapları (saf fonksiyonlar)
-│  │  ├─ Ses.js               ← kodla üretilen müzik ve efektler (WebAudio), seslendirme dosyası oynatma
+│  │  ├─ Ses.js               ← müzik seçimi, ortam müziği ve efektler (WebAudio), seslendirme dosyası oynatma
+│  │  ├─ Muzik.js             ← hareketli temaları çalan sıralayıcı ve çalgılar (notalar data/muzik.json)
 │  │  ├─ SesliOkuma.js        ← tarayıcı sesiyle okuma: karakter → ses eşlemesi, birimlerin okunuşu
 │  │  ├─ EkranUyumu.js        ← telefon/tablet: dikeyde "yan çevir", telefonda tam ekran, dokunma yardımı
 │  │  └─ SaveSystem.js        ← IndexedDB
@@ -545,7 +557,9 @@ kayip-olcu/
 │  │  ├─ YerKontrol.js        ← Dr. Feza video bağlantısı, dört kuvvet hologramı
 │  │  ├─ Halka.js             ← dönen halka diyagramı, kargo robotu, uyarı kaydı (6K)
 │  │  ├─ SonOnarim.js         ← hareket modelleri ve izler, atmosfer parıltısı, itici ateşi, yörünge diyagramı, rozetler
+│  │  ├─ CanliZemin.js        ← "Canlı görünüm" bulutsu zeminleri (ekran başına ton)
 │  │  ├─ Interiors.js         ← kontrol odası (karartma, acil ışık, süzülen nesneler), lomboz
+│  │  ├─ KontrolOdasi.js      ← Bölüm 1 birinci şahıs: koridor, kapı kanatları, oda katmanları, sekiz gerçek gösterge
 │  │  ├─ Characters.js        ← Elif (hologram), Kerem (video bağlantısı); ifadeler
 │  │  ├─ Arge.js              ← ışık halkası + dalga formu, 0–7 evrim durumu
 │  │  └─ Hud.js               ← geri sayım, sensör görüntüsü
@@ -555,7 +569,7 @@ kayip-olcu/
 │  │  ├─ Particles.js         ← kıvılcım (mikro yerçekimi), parçacık akısı
 │  │  ├─ Shaders.js           ← SinemaFX: film greni, vinyet, bozulma (kromatik sapma)
 │  │  └─ Quality.js           ← FPS ölçümü, kalite kademesi
-│  ├─ ui/                     ← Dugme, Cip, Panel (cam zemin, açılır pencere), UstCubuk, DiyalogPaneli, Defter, Ayarlar, Secenekler, CumleKurucu, tipografi
+│  ├─ ui/                     ← Dugme, Cip, Panel (cam zemin, açılır pencere), UstCubuk, DiyalogPaneli, Defter, Ayarlar, Secenekler, CumleKurucu, Karaoke (anlatıcı okuması + sarı vurgu), Simgeler (ölçü aleti simgeleri), IlkSahis (birinci şahıs vizör görünümü: parallax katmanlar, bakış, süzülme), tipografi
 │  └─ data/
 │     ├─ levels.json
 │     ├─ dialogues.json
@@ -569,9 +583,10 @@ kayip-olcu/
 │     ├─ bolum6.json          ← Bölüm 6 içeriği: rotalar, gözlemciler, altı tanım, anten senaryoları
 │     ├─ bolum7.json          ← Bölüm 7 içeriği: hareket soruları, onarım parçaları, final kontrol listesi ve itici ayarı
 │     ├─ bolum4.json          ← Bölüm 4 içeriği: örnekler, tahmin kartları, kural parçaları, ipuçları, ARGE replikleri
+│     ├─ muzik.json           ← müzik temaları (tempo, ton, akorlar, davul/bas/arpej/melodi desenleri)
 │     ├─ misconceptions.json
 │     └─ quantities.json      ← SI nicelik listesi (ad, birim, temel/türetilmiş, skaler/vektörel)
-└─ tests/                     ← Vitest: VectorMath, Rapor, Notebook, renkKorlugu, SesliOkuma
+└─ tests/                     ← Vitest: VectorMath, Rapor, Notebook, renkKorlugu, SesliOkuma, Muzik, Ipuclari
 ```
 
 **Bölüm veri şeması (örnek: `levels.json` içindeki bir öğe)**
@@ -656,7 +671,7 @@ kayip-olcu/
 - `konusan` değerleri `characters.json` içindeki anahtarlardır. `bozuk: true` ARGE'nin bozuk konuşmasıdır.
 - Altyazılar tarayıcı sesiyle okunur (`konusan` → karakter sesi; `Sistem` okunmaz, `[...]` sahne notları atlanır). İleride kayıt yapılırsa altyazıdaki `ses` alanı o satırda tarayıcı sesi yerine dosyayı çalar (ör. `"ses": "assets/audio/G-6.mp3"`, dosya `public/assets/audio/` içinde); dosya yoksa sessizce geçilir. Olaylara da `ses` eklenebilir (`Ses.js` efekt adları: `kilit`, `gumbur`, `itici`, `gucKesik`, `gucAcik`, `dogru`, `yanlis`, `basari`, `tik`). `kilitle`, `atesle`, `isiklariSondur`, `isiklariYak` olayları ve `sars` efekti sesini kendiliğinden çalar.
 
-**Geliştirme kısayolları:** `npm run dev` → `http://localhost:5173`; `npm test` vektör matematiği, rapor, defter ve renk körlüğü testlerini çalıştırır. Bir bölümü doğrudan açmak için `?bolum=4` (adım: `&adim=kesif2|genelleme|gorev`; aktif oyuncu yoksa "Deneme#SUNUM" oluşturulur), bir ara sahneyi doğrudan açmak için `?sahne=G&panel=3`, kalite kademesini zorlamak için `?kalite=yuksek|orta|dusuk`, WebGL'siz (Canvas) çiziciyi denemek için `?cizici=canvas`, karışık sıraları (çipler, kartlar) sabitlemek için `?sabit=1` (otomatik test), oyunu renk körlüğü benzetimiyle görmek için `?renkKorlugu=protan|deutan|tritan`. Geliştirme sunucusunda (`npm run dev`) oyun nesnesi `window.oyun` olarak açıktır; otomatik testler düğme ve çiplere yazılarıyla tıklayabilir. Yayın sürümüne girmez.
+**Geliştirme kısayolları:** `npm run dev` → `http://localhost:5173`; `npm test` vektör matematiği, rapor, defter ve renk körlüğü testlerini çalıştırır. Bir bölümü doğrudan açmak için `?bolum=4` (adım: `&adim=kesif2|genelleme|gorev`; aktif oyuncu yoksa "Deneme#SUNUM" oluşturulur), bir ara sahneyi doğrudan açmak için `?sahne=G&panel=3`, kalite kademesini zorlamak için `?kalite=yuksek|orta|dusuk`, WebGL'siz (Canvas) çiziciyi denemek için `?cizici=canvas`, karışık sıraları (çipler, kartlar) sabitlemek için `?sabit=1` (otomatik test), oyunu renk körlüğü benzetimiyle görmek için `?renkKorlugu=protan|deutan|tritan`. Geliştirme sunucusunda (`npm run dev`) oyun nesnesi `window.oyun`, çalan müzik `window.sesDurumu()` olarak açıktır; otomatik testler düğme ve çiplere yazılarıyla tıklayabilir. Yayın sürümüne girmez.
 
 **Ad çakışması uyarısı:** `BolumTemel` alt sınıflarında `this.tanim` (bölüm bilgisi), `this.panel`, `this.diyalog`, `this.ipucu`, `this.oyuncu`, `this.cikti` dolu alanlardır; aynı adla yöntem yazılmaz. Canvas çizicide `setTint` çalışmaz: renkli katmanlar dokuya işlenerek çizilir.
 
@@ -672,7 +687,7 @@ kayip-olcu/
 
 **Telefon ve tablet (karar, 3 Kasım 2026: yatay öncelikli):** Oyun 1280×720 yatay çizilir ve FIT ile ölçeklenir; dikey için ayrı yerleşim yoktur (`EkranUyumu.js`). Dikey tutulan dokunmatik telefonda (kısa kenar < 600 px) "Cihazını yan çevir" ekranı çıkar ve oyun (zamanlayıcılar, müzik, konuşma) durur; yataya dönünce kaldığı yerden sürer. Dikey tablette aynı ekran "Böyle devam et" düğmesiyle çıkar (ölçek ≈0,64, oynanabilir). Masaüstünde dar pencere oyunu durdurmaz. Telefonda ilk dokunuşta tam ekrana geçilir ve yön yataya kilitlenir (Android; iPhone'da tarayıcı izin vermez, ana ekrana eklenen PWA zaten tam ekran ve yataydır). Ölçek 0,75'in altındayken (telefon yatay ≈0,54) bir düğmenin en fazla ~14 CSS px yanına yapılan dokunuş o düğmeye gider (yalnızca `pointerup` dinleyen nesneler; sürükleme tutamakları etkilenmez). Telefonda altyazı boyutu varsayılanı "Büyük"tür.
 
-**Ayarlar (menü):** görsel kalite, hareketi azalt, yazı tipi (OpenDyslexic yalnızca okuma metinlerine uygulanır: yönerge, konuşmalar, altyazı, defter; düğme ve tablolar sabit genişlikli olduğu için sistem yazı tipinde kalır), altyazı boyutu, sesli okuma (açık / yalnızca ara sahneler / kapalı; pencerenin altında cihazdaki Türkçe sesler ve "Sesleri dene"), müzik, ses efektleri, zor mod.
+**Ayarlar (menü):** görsel kalite, görünüm (canlı / sinematik), hareketi azalt, yazı tipi (OpenDyslexic yalnızca okuma metinlerine uygulanır: yönerge, konuşmalar, altyazı, defter; düğme ve tablolar sabit genişlikli olduğu için sistem yazı tipinde kalır), altyazı boyutu, sesli okuma (açık / yalnızca ara sahneler / kapalı; pencerenin altında cihazdaki Türkçe sesler ve "Sesleri dene"), okuma hızı (yavaş / normal / hızlı), müzik, ses efektleri, zor mod.
 
 **Gizlilik:** Öğrenci adı yerine sınıf kodu + takma ad kullanılır, kişisel veri toplanmaz. Araştırma için veli onay formu gerekir.
 
@@ -724,6 +739,16 @@ kayip-olcu/
 - [x] Ses entegrasyonu: müzik `guc` ile katmanlanır, geri sayım yaklaştıkça nabız hızlanır; fiziksel efektler (uzayda ses yok kuralına uygun)
 - [ ] Akıllı tahtalarda (Android/Pardus) hangi Türkçe seslerin bulunduğunu kontrol et (Ayarlar → Sesleri dene)
 - [ ] Akıllı tahtada performans testi (hedef: 60 fps, ilk açılış < 5 sn)
+
+### Aşama 4b — Uygulama geri bildirimi (13 Aralık 2026)
+- [x] Okuma hızı her yerde aynı (ARGE'nin `guc` ile hızlanması ve ara sahnedeki hızlandırma kaldırıldı) + Okuma hızı ayarı
+- [x] Yönergeler ve sorular erkek anlatıcı sesiyle okunur; okunan kısım karaoke gibi sarıya döner; hoparlör düğmesi
+- [x] Bölüm 1–3 ipuçları ayrıntılandırıldı ve öğeye göre verilir (sensör, birim, deney, nicelik, senaryo)
+- [x] Her ekran ve bölüm için ayrı, hareketli müzik (ana tema, harita, 7 bölüm; kodla üretilen ritimli parçalar, "Müzik: Hareketli / Sakin / Kapalı" ayarı)
+- [x] "Canlı görünüm" ayarı (varsayılan): daha aydınlık ve renkli arka planlar, Bölüm 1 kartlarında simgeler (vektör renkleri ayrılmış kalır, §10.5)
+- [x] Bölüm 1 kontrol odası (birinci şahıs, derinlikli 2D görünüm): koridordan süzülüp kapıdan girilir, sekiz gerçek göstergede birim düzeltilir (pil enerjisi dahil, "Yörünge periyodu (süresi)")
+- [ ] Öteki bölümler: arızalı bölüm önce dışarıdan, sonra içeriden (`IlkSahis.js` yeniden kullanılır); öğrenci denemesinden sonra
+- [x] Bölüm 4–7 ipuçları da öğeye göre (`tests/Ipuclari.test.js`: her liste 3 kademe, keşif bitmeden kavram adı yok)
 
 ### Aşama 5 — Pilot ve uygulama
 - [ ] Bir sınıfta pilot; hata ve zorluk ayarı

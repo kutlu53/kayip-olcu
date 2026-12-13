@@ -12,6 +12,7 @@
     "rotalar": [
       {
         "ad": "A", "parcalar": [[10, 0], [0, 10], [-10, 0], [0, -10]], "yonAdi": "",
+        "ipuclari": ["Robot karenin dört kenarını dolaşıyor. Dördüncü kenarın sonunda nerede duruyor?", "400 m’lik koşu pistinde bir tur atan sporcu 400 m koşmuştur ama başladığı çizgidedir. Sayaç gidilen her metreyi sayar; başlangıca uzaklık ise başka bir şeydir.", "Robot başladığı köşeye döner: başlangıçtan uzaklığı 0 m olur. Sayaç ise 40 m gösterir."],
         "kerem": "Kerem: \"Robot 40 metre yol aldı, demek ki şu an başlangıçtan 40 metre uzakta!\"",
         "tahmin": {
           "soru": "Robot bu rotayı bitirince başlangıçtan ne kadar uzakta olur?",
@@ -28,6 +29,7 @@
       },
       {
         "ad": "C", "parcalar": [[30, 0], [-10, 0]], "yonAdi": "doğu",
+        "ipuclari": ["Robot önce 30 m doğuya gidiyor, sonra 10 m geri dönüyor. Son durduğu yer başlangıcın doğusunda mı, batısında mı?", "Geri dönüş, doğuya gidilen yolun bir kısmını geri alır: 30 − 10. Yer değiştirmeyi söylerken yönünü de söylemelisin.", "Yer değiştirme 20 m doğuya. Alınan yol ise 30 + 10 = 40 m."],
         "tahmin": {
           "soru": "Robot 30 m doğuya gidip 10 m geri dönüyor. Yer değiştirme ne olur?",
           "secenekler": [
@@ -40,6 +42,7 @@
       },
       {
         "ad": "D", "parcalar": [[6, 0], [0, 8]], "yonAdi": "kuzeydoğu",
+        "ipuclari": ["6 m doğu ile 8 m kuzey birbirine dik. Başlangıçtan son noktaya giden düz çizgi, iki kenardan dolaşmaktan kısa mı uzun mu?", "Kenarları 3 ve 4 olan dik üçgenin çapraz kenarı 5’tir. Buradaki kenarlar onların iki katı: 6 ve 8.", "6² + 8² = 36 + 64 = 100 ve √100 = 10. Robot başlangıçtan 10 m uzakta; alınan yol ise 14 m."],
         "tahmin": {
           "soru": "Robot 6 m doğuya, sonra 8 m kuzeye gidiyor. Başlangıçtan ne kadar uzakta olur?",
           "secenekler": [
@@ -92,12 +95,14 @@
         "terim": "Referans noktası",
         "parcalar": ["Referans noktası,", "konumu ve hareketi tanımlamak için", "seçilen gözlem noktasıdır."],
         "celdiriciler": [{ "metin": "her zaman duran", "yanilgi": "M_HAREKET_MUTLAK", "mesaj": "Her zaman duran mı? Keşif 2'de Kerem dönen halkadaydı; yine de onun baktığı yer bir referans noktasıydı." }],
+        "ipuclari": ["Keşif 2’de üç gözlemci aynı robota farklı yerlerden baktı ve üç farklı sonuç buldu. Her birinin ölçümü neye göre yapıldı?", "Trende oturan yolcu yanındakine göre durur, raylara göre hareket eder. Bir şeyin nerede olduğunu ve hareket edip etmediğini söylemek için önce “neye göre” sorusunu yanıtlarız.", "Cümleye “Referans noktası,” ile başla; sonra ne için seçildiğini ekle: konumu ve hareketi tanımlamak için seçilen gözlem noktası."],
         "anahtarlar": [["göre", "gözlem", "seçilen", "başlangıç"], ["konum", "hareket"]]
       },
       {
         "terim": "Konum",
         "parcalar": ["Konum,", "bir cismin referans noktasına göre", "uzaklığı ve yönüdür."],
         "celdiriciler": [{ "metin": "yalnızca uzaklığıdır.", "yanilgi": "M_YON_ONEMSIZ", "mesaj": "Yalnızca uzaklık mı? Rota C'de robot 20 m doğuda kaldı. 20 m batıda olsaydı başka bir yerde olurdu." }],
+        "ipuclari": ["Robotun nerede olduğunu söylemek için yalnızca “20 m” demek yeter mi?", "Rota C’nin sonunda robot başlangıçtan 20 m doğudaydı. Uzaklığın yanında yönü ve neye göre ölçüldüğü de gerekir.", "Cümleye “Konum,” ile başla: bir cismin referans noktasına göre uzaklığı ve yönü."],
         "anahtarlar": [["referans", "göre", "başlangıç"], ["yön"]]
       },
       {
@@ -107,6 +112,7 @@
           { "metin": "ilk ve son konum arasındaki", "yanilgi": "M_YOL_YERDEG_AYNI", "mesaj": "İlk ve son konum arası okun işiydi. Rota A'da sayaç 40 m saydı, ok 0 m'ydi." },
           { "metin": "ve vektöreldir.", "yanilgi": "M_SKALER_YONLU", "mesaj": "Yol sayacı hiç yön göstermedi, yalnızca metreleri saydı." }
         ],
+        "ipuclari": ["Yol sayacı neyi saydı: gidilen her metreyi mi, yoksa başlangıçla son nokta arasını mı?", "Rota A’da sayaç 40 m saydı ama robot başladığı yere döndü. Sayaç hiç yön göstermedi, yalnızca metreleri topladı.", "Cümleye “Alınan yol,” ile başla: izlenen rotanın toplam uzunluğu. Yönü olmadığı için skalerdir."],
         "anahtarlar": [["rota", "izle", "gidilen", "toplam"], ["uzunlu", "mesafe", "metre"]]
       },
       {
@@ -116,6 +122,7 @@
           { "metin": "izlenen rotanın uzunluğudur", "yanilgi": "M_YOL_YERDEG_AYNI", "mesaj": "Rota A'da robot 40 m'lik bir rota izledi ama başladığı yere döndü: ok 0 m'ydi." },
           { "metin": "ve skalerdir.", "yanilgi": "M_YON_ONEMSIZ", "mesaj": "Rota C'de ok doğuyu gösteriyordu. Yönü olmasaydı \"20 m doğuya\" diyemezdik." }
         ],
+        "ipuclari": ["Turuncu ok nereden nereye çiziliyordu? Robotun izlediği rotayı mı takip ediyordu?", "Rota A’da 40 m’lik rotaya rağmen ok 0 m’ydi. Rota C’de ok “20 m doğuya” diyordu: hem büyüklüğü hem yönü vardı.", "Cümleye “Yer değiştirme,” ile başla: ilk konumdan son konuma çizilen yönlü doğru parçası. Yönü olduğu için vektöreldir."],
         "anahtarlar": [["ilk", "başlangıç"], ["son"], ["yön", "ok", "vektör"]]
       },
       {
@@ -125,6 +132,7 @@
           { "metin": "yer değiştirmenin", "yanilgi": "M_SURAT_HIZ_AYNI", "mesaj": "Yer değiştirme ÷ süre Rota A'da 0'dı ama robot 2 m/s ile gidiyordu. Sayaçtaki 2 m/s neyin oranıydı?" },
           { "metin": "ve vektöreldir.", "yanilgi": "M_SURAT_HIZ_AYNI", "mesaj": "Bölüm 2'yi hatırla: sürat yön söylemez. \"500 km/h\" Kerem'i bulmaya yetmemişti." }
         ],
+        "ipuclari": ["Tablodaki “yol ÷ süre” sütunu her rotada kaç çıktı?", "Robot her rotada aynı 2 m/s ile gidiyordu ve bu değer yön söylemiyordu. “Yer değiştirme ÷ süre” ise Rota A’da 0’dı, yani robotun ne kadar hızlı gittiğini anlatmıyordu.", "Cümleye “Sürat,” ile başla: alınan yolun geçen süreye oranı. Yön söylemediği için skalerdir."],
         "anahtarlar": [["yol"], ["süre", "zaman"]],
         "yasak": ["yer değiştirme"]
       },
@@ -135,6 +143,7 @@
           { "metin": "alınan yolun", "yanilgi": "M_SURAT_HIZ_AYNI", "mesaj": "Alınan yol ÷ süre her rotada 2 m/s'ydi: o sürattı. Hız ise rotaya göre değişiyordu." },
           { "metin": "ve skalerdir.", "yanilgi": "M_SURAT_HIZ_AYNI", "mesaj": "Hız yön söyler: Rota C'de 1 m/s doğuya." }
         ],
+        "ipuclari": ["Tablodaki “yer değiştirme ÷ süre” sütunu rotadan rotaya neden değişti?", "Rota C’de robot 20 s’de 20 m doğuya yer değiştirdi: 1 m/s doğuya. Bölüm 2’yi hatırla: Kerem’i bulmak için yön de gerekmişti.", "Cümleye “Hız,” ile başla: yer değiştirmenin geçen süreye oranı. Yön söylediği için vektöreldir."],
         "anahtarlar": [["yer değiştirme"], ["süre", "zaman"]]
       }
     ],
@@ -158,8 +167,8 @@
       { "kim": "Elif", "metin": "Uyarı bu yüzden uzaya gitti! Kayıttaki anı yeniden kur ve anteni düzelt." }
     ],
     "senaryolar": [
-      { "ad": "1/2 · KAYITTAKİ AN", "halka": 120, "aciklama": "Fırtına uyarısının gönderildiği an: halka 120° dönmüş." },
-      { "ad": "2/2 · ŞİMDİ", "halka": 210, "aciklama": "Halka şimdi 210° dönmüş. Yeni uyarıyı yer kontrole gönder." }
+      { "ad": "1/2 · KAYITTAKİ AN", "halka": 120, "aciklama": "Fırtına uyarısının gönderildiği an: halka 120° dönmüş.", "ipuclari": ["Yer kontrol merkez modüle göre 270° yönünde. Ama anten halkaya takılı ve halka 120° dönmüş. Antenin açısını neye göre ayarlıyorsun?", "Halka 120° dönünce, halkadaki antene göre Dünya 120° geride görünür. Sağdaki görünüme bak: DÜNYA yazısı hangi açıda?", "Halkaya göre açı = 270° − 120° = 150°. Anteni 30°’lik adımlarla 150°’ye getir, sonra GÖNDER."] },
+      { "ad": "2/2 · ŞİMDİ", "halka": 210, "aciklama": "Halka şimdi 210° dönmüş. Yeni uyarıyı yer kontrole gönder.", "ipuclari": ["Bu kez halka 210° dönmüş. İlk senaryoda antenin açısını nasıl bulmuştun?", "Halkadaki antene göre Dünya, 270° − (halkanın dönüş açısı) yönünde görünür. Sağdaki görünümde DÜNYA yazısına bak.", "270° − 210° = 60°. Anteni 60°’ye getir, sonra GÖNDER."] }
     ],
     "hedef": 270,
     "mutlak": "Işın yine uzaya gitti! 270°, merkez modüle göre \"aşağı\". Halka döndüğü için halkadaki anten için aşağı başka bir açı. Sağdaki halka görünümüne bak: Dünya orada nerede?",

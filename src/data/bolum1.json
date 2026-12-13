@@ -3,7 +3,7 @@
   "cikti": "FİZ.9.2.1",
   "giris": [
     { "kim": "ARGE", "metin": "Sensör… okumaları… geliyor. Ama… birimler… kayıp." },
-    { "kim": "Elif", "metin": "Bir ekrana dokun, sonra ona uyan birimi seç. Yanlış birim seçersen ARGE ne olduğunu sana söyler." }
+    { "kim": "Elif", "metin": "Kontrol odasına git. Göstergelerin birimleri silinmiş: her birine yaklaş, ona uyan birimi seç. Yanlış birim seçersen ARGE ne olduğunu sana söyler." }
   ],
   "birimler": {
     "K": "sıcaklık",
@@ -16,25 +16,42 @@
     "J": "enerji"
   },
   "kesif1": {
-    "baslik": "KEŞİF 1 · SENSÖR EKRANLARI",
-    "yonerge": "Her ekranda bir ölçüm var ama birimi kayıp. Önce bir ekrana, sonra aşağıdaki birimlerden birine dokun.",
+    "baslik": "KEŞİF 1 · KONTROL ODASI",
+    "koridor": {
+      "yonerge": "Kontrol odasının kapısı karşında. Kapıya dokun: tutunma rayından çekerek içeri süzül.",
+      "arge": "Kapı… açılıyor. Kontrol odası… karanlık."
+    },
+    "yonerge": "Odadaki sekiz göstergenin birimi silinmiş. Etrafına bak (◀ ▶ ya da sürükle), bir göstergeye dokunup yanına süzül, sonra doğru birimi seç.",
+    "yakinYonerge": "{ad}: Bu göstergeye uyan birimi seç.",
+    "odaGiris": "Göstergeler… sayı gösteriyor. Ama… neyin sayısı? Birimler… silinmiş.",
+    "hepsiTamam": "Bütün göstergeler okunuyor. Kontrol odasının ışıkları… geri geliyor.",
     "sensorler": [
       { "ad": "KABİN SICAKLIĞI", "nicelik": "sıcaklık", "deger": "293", "birim": "K" },
       { "ad": "TIBBİ KAPSÜLÜN KÜTLESİ", "nicelik": "kütle", "deger": "7200", "birim": "kg" },
       { "ad": "KORİDOR UZUNLUĞU", "nicelik": "uzunluk", "deger": "12", "birim": "m" },
-      { "ad": "YÖRÜNGE PERİYODU", "nicelik": "zaman", "deger": "5520", "birim": "s" },
+      { "ad": "YÖRÜNGE PERİYODU (SÜRESİ)", "nicelik": "zaman", "deger": "5520", "birim": "s" },
       { "ad": "İSTASYONUN SÜRATİ", "nicelik": "sürat", "deger": "7660", "birim": "m/s" },
       { "ad": "ANA İTİCİ KUVVETİ", "nicelik": "kuvvet", "deger": "400", "birim": "N" },
       { "ad": "KABİN BASINCI", "nicelik": "basınç", "deger": "101 300", "birim": "Pa" },
       { "ad": "PİL ENERJİSİ", "nicelik": "enerji", "deger": "3 600 000", "birim": "J" }
     ],
+    "gostergeler": {
+      "sıcaklık": { "alet": "termometre", "dolu": 0.55, "katman": "orta", "x": 150, "y": 120, "w": 150 },
+      "kütle": { "alet": "terazi", "dolu": 0.6, "katman": "orta", "x": 175, "y": 285, "w": 150 },
+      "uzunluk": { "alet": "cetvel", "dolu": 0.6, "katman": "orta", "x": 560, "y": 255, "w": 140 },
+      "zaman": { "alet": "saat", "dolu": 0.6, "katman": "arka", "x": 405, "y": 150, "w": 130 },
+      "sürat": { "alet": "hizGostergesi", "dolu": 0.96, "katman": "arka", "x": 1090, "y": 150, "w": 130 },
+      "kuvvet": { "alet": "itici", "dolu": 0.8, "katman": "orta", "x": 1140, "y": 255, "w": 140 },
+      "basınç": { "alet": "manometre", "dolu": 0.84, "katman": "orta", "x": 1550, "y": 120, "w": 150 },
+      "enerji": { "alet": "pil", "dolu": 0.8, "katman": "orta", "x": 1525, "y": 285, "w": 150 }
+    },
     "yanlisSablon": "{ad}: {deger} {secilen} mi? Ama {secilen}, {secilenNicelik} ölçer. {nicelik} ile {secilenNicelik} aynı şey mi?",
     "ozelYanlis": {
       "kütle:m": "Kapsülün kütlesi 7200 metre mi? Bir kilogram ne kadar uzun? Kafam karıştı."
     },
     "dogru": "{deger} {birim}. Şimdi anlamlı!",
     "newton": {
-      "soru": "ARGE soruyor: \"Newton… Bu bir bilim insanı mı, bir birim mi? İkisi de mi?\" Ekrandaki N nedir?",
+      "soru": "ARGE soruyor: \"Newton… Bu bir bilim insanı mı, bir birim mi? İkisi de mi?\" Göstergedeki N nedir?",
       "secenekler": [
         { "metin": "Bir nicelik: kuvvetin kendisi", "dogru": false, "yanilgi": "M_BIRIM_NICELIK" },
         { "metin": "Bir birim: kuvveti ölçtüğümüz standart", "dogru": true }
@@ -43,9 +60,56 @@
       "yanlis": "Kuvvet ölçülen şey; N ise onu neyle ölçtüğümüz. 400 N derken kuvvetin kendisi 400 N'dir. Adı da Isaac Newton'dan geliyor."
     },
     "ipuclari": [
-      "Bu ekranda ne ölçülüyor: bir uzunluk mu, bir süre mi, bir sıcaklık mı?",
-      "Bir cetvel metreyle, bir saat saniyeyle, bir termometre kelvinle ölçer.",
-      "Kabin sıcaklığı ekranına dokun, sonra K birimine dokun."
+      "Önce bir göstergeye dokun ve yanına süzül; sana o gösterge için yardım edeyim. Göstergenin üstündeki ada ve ölçü aletine bak: orada ne ölçülüyor?",
+      "Her ölçümün bir ölçü aleti vardır: uzunluğu cetvel ya da lazer ölçer, süreyi saat, kütleyi terazi, sıcaklığı termometre ölçer. Alet hangi birimle ölçüyorsa göstergenin birimi odur.",
+      "Kolay olanla başla: konsoldaki koridor uzunluğu göstergesine dokun, sonra m (metre) birimine dokun."
+    ],
+    "sensorIpuclari": {
+      "sıcaklık": [
+        "Kabin sıcaklığını hangi aletle ölçersin? O alet bir sıcaklık mı, bir uzunluk mu gösterir?",
+        "Günlük hayatta sıcaklığı santigrat dereceyle söyleriz: 20 °C gibi. SI'da sıcaklık birimi kelvindir, sembolü K. 293 K yaklaşık 20 °C: tam oda sıcaklığı.",
+        "Sol duvardaki kabin sıcaklığı göstergesi için K (kelvin) birimine dokun."
+      ],
+      "kütle": [
+        "Manavda domatesi teraziyle tartınca \"2 … domates\" dersin. Boşluğa hangi birim gelir?",
+        "Terazi kütleyi ölçer. SI'da kütle birimi kilogramdır, sembolü kg (1 kg = 1000 g). 7200 kg, yaklaşık beş otomobilin kütlesi kadardır.",
+        "Sol duvardaki tıbbi kapsülün kütlesi göstergesi için kg (kilogram) birimine dokun."
+      ],
+      "uzunluk": [
+        "Koridorun boyunu hangi aletle ölçersin: cetvel mi, saat mi, terazi mi?",
+        "Cetvel ve şerit metre uzunluğu ölçer. SI'da uzunluk birimi metredir, sembolü m. 12 m, dört katlı bir binanın yüksekliği kadardır.",
+        "Konsoldaki koridor uzunluğu göstergesi için m (metre) birimine dokun."
+      ],
+      "zaman": [
+        "Yörünge periyodu, istasyonun Dünya'nın çevresinde bir tur atması için geçen süredir. Süreyi hangi aletle ölçersin?",
+        "Saat ve kronometre süreyi ölçer. SI'da zaman birimi saniyedir, sembolü s. 5520 s = 92 dakika: istasyon Dünya'yı yaklaşık bir buçuk saatte bir dolanır.",
+        "Pencerenin solundaki yörünge periyodu (süresi) göstergesi için s (saniye) birimine dokun."
+      ],
+      "sürat": [
+        "Sürat, bir saniyede ne kadar yol alındığını söyler. Bu ölçümde hem bir uzunluk hem bir süre var. Hangi birimde ikisi birden görünüyor?",
+        "Arabada \"km/h\" yazar: kilometre bölü saat. Burada uzunluk metreyle, süre saniyeyle ölçülüyor. Bölü işaretinin iki yanına bak.",
+        "Pencerenin sağındaki istasyonun sürati göstergesi için m/s (metre bölü saniye) birimine dokun."
+      ],
+      "kuvvet": [
+        "İtici istasyonu iter. İtme ve çekmenin fizikteki adı ne? Bu niceliğin birimine ünlü bir bilim insanının adı verilmiştir.",
+        "Ağacın altında elmanın düşüşünü düşünen bilim insanı: Isaac Newton. Kuvvetin birimi onun adını taşır. Sembolü adının ilk harfidir.",
+        "Konsoldaki ana itici kuvveti göstergesi için N (newton) birimine dokun."
+      ],
+      "basınç": [
+        "Basınç, bir yüzeye dik olarak etki eden kuvvetin o yüzeyin alanına bölünmesiyle bulunur. Birimi de bir bilim insanının adını taşır: Blaise …?",
+        "Blaise Pascal. Basıncın birimi paskaldır, sembolü iki harflidir: Pa. Deniz seviyesinde hava basıncı yaklaşık 101 300 Pa'dır; kabin de bu basınçta tutulur.",
+        "Sağ duvardaki kabin basıncı göstergesi için Pa (paskal) birimine dokun."
+      ],
+      "enerji": [
+        "Pil enerji depolar. Enerjinin birimi de bir bilim insanının adını taşır: James Prescott …?",
+        "James Joule. Enerjinin birimi juldür, sembolü J. 3 600 000 J, evdeki elektrik faturasında gördüğün 1 kilovatsaate eşittir.",
+        "Sağ duvardaki pil enerjisi göstergesi için J (jul) birimine dokun."
+      ]
+    },
+    "newtonIpuclari": [
+      "Bir ölçüm söylerken iki şey söyleriz: neyi ölçtüğümüzü ve neyle ölçtüğümüzü. \"400 N\" ölçümünde ölçülen şey ne, ölçü standardı ne?",
+      "Termometrede \"293 K\" yazınca sıcaklık ölçülen şeydir, K ise ölçü standardıdır. N de K'nin yaptığı işi yapar: kuvveti neyle ölçtüğümüzü söyler.",
+      "N, kuvveti ölçtüğümüz standarttır: \"Bir birim\" kartını seç."
     ]
   },
   "kesif2": {
@@ -65,10 +129,42 @@
     "dogru": "{acilim}. Çözüldü!",
     "kapanis": "İki küme oluştu: bazı birimler başka birimlerden kuruluyor, bazıları hiçbir birime bölünmüyor.",
     "ipuclari": [
-      "Birimin sembolüne bak: içinde başka birim sembolleri görüyor musun?",
-      "Arşiv satırını oku: 1 N = 1 kg·m/s² ise N'nin içinde hangi semboller var?",
-      "m/s için m ve s'yi seç; kg için yalnızca \"Parçalanamaz\"ı seç."
-    ]
+      "Birimin sembolüne ve altındaki arşiv satırına bak: içinde başka birim sembolleri görüyor musun?",
+      "Bir birim başka birimlerin çarpımı ya da bölümü olarak yazılabiliyorsa onları seç. Hiçbir eşitlikle başka birimlere bölünemiyorsa \"Parçalanamaz\"ı seç.",
+      "Parçaları seçtikten sonra ÇÖZ düğmesine dokunmayı unutma."
+    ],
+    "birimIpuclari": {
+      "m/s": [
+        "Sembolde bölü işaretinin iki yanında hangi semboller var?",
+        "Arşiv: \"Saniyede kaç metre gidildiğini gösterir.\" Yani bu birimde hem metre hem saniye var.",
+        "m ve s parçalarını seç, sonra ÇÖZ."
+      ],
+      "m²": [
+        "m² içinde hangi birim sembolü var? Küçük 2, aynı birimin kendisiyle çarpıldığını gösterir.",
+        "Bir odanın alanı = en × boy = metre × metre. Yalnızca tek bir birim kullanılıyor.",
+        "Yalnızca m parçasını seç, sonra ÇÖZ."
+      ],
+      "N": [
+        "Arşiv satırını oku: 1 N neye eşit?",
+        "1 N = 1 kg·m/s². Bu ifadenin içinde üç ayrı birim sembolü var: biri kütle, biri uzunluk, biri zaman birimi.",
+        "kg, m ve s parçalarını seç, sonra ÇÖZ."
+      ],
+      "kg": [
+        "Arşiv satırında kilogramı başka birimlere bölen bir eşitlik var mı?",
+        "Kilogram bir ölçü standardıyla tanımlanır; metre, saniye ya da başka bir birimden oluşmaz. Dikkat: \"kg\" içindeki \"k\", \"kilo\" yani bin demektir; ayrı bir birim değildir.",
+        "Yalnızca \"Parçalanamaz\"ı seç, sonra ÇÖZ."
+      ],
+      "J": [
+        "Arşiv: 1 J = 1 N·m. Peki N'nin kendisi hangi birimlerden oluşuyordu?",
+        "N = kg·m/s² idi. Öyleyse N·m = kg·m²/s²: içinde kütle, uzunluk ve zaman birimleri var.",
+        "kg, m ve s parçalarını seç, sonra ÇÖZ."
+      ],
+      "K": [
+        "Arşiv satırında kelvini başka birimlere bölen bir eşitlik var mı?",
+        "Kelvin de kilogram gibi kendi ölçü standardıyla tanımlanır; başka birimlerden oluşmaz.",
+        "Yalnızca \"Parçalanamaz\"ı seç, sonra ÇÖZ."
+      ]
+    }
   },
   "genelleme": {
     "baslik": "GÖZLEM DEFTERİ · KURALINI YAZ",
@@ -85,9 +181,9 @@
     "serbestEksik": "Kuralında \"temel\", \"türetilmiş\" ve \"birim\" sözcükleri geçsin. Hangi nicelikler hangi kümeye giriyordu?",
     "kabulMesaji": "\"{kural1}\" Anladım! SI çekirdeğimi bu kurala göre kuracağım.",
     "ipuclari": [
-      "Parçalanamayanlar kümesinde hangi birimler vardı? Diğer kümede?",
-      "m/s, m ve s'den kuruluyordu. kg ise hiçbir birime bölünmüyordu.",
-      "Cümleye \"Birimi başka birimlerden oluşmayan\" ile başla."
+      "Sağdaki iki kümeye bak: \"Parçalanamayanlar\" kümesinde hangi birimler vardı? \"Başka birimlerden oluşanlar\" kümesinde hangileri? Kuralın bu iki kümeyi anlatmalı.",
+      "Parçalanamayanlar (kg, K) temel niceliklerin birimleridir. m/s, N ve J ise bu temel birimlerden kuruluyordu; bunlar türetilmiş niceliklerdir. Kuralda önce birini, sonra ötekini anlat.",
+      "Cümleye \"Birimi başka birimlerden oluşmayan\" ile başla, ardından \"niceliklere temel nicelik,\" parçasını ekle. Sonra türetilmiş nicelikleri anlatan iki parçayı koy."
     ]
   },
   "gorev": {
@@ -113,9 +209,9 @@
     "basarisiz": "Çekirdek titriyor: {yanlis} yanlış halkada. Kıvılcım çıkan yuvalara bak.",
     "kuvvetTemel": "Kuvvet iç halkada mı? Ama N = kg·m/s². Kuvvet, temel parçalardan kuruluyor!",
     "ipuclari": [
-      "Birimi parçalanabiliyor mu? Parçalanıyorsa dış halkaya, parçalanamıyorsa iç halkaya.",
-      "Keşif 2'de kg ve K parçalanamıyordu; m/s, N ve J ise parçalanıyordu. A, mol ve cd de parçalanamaz.",
-      "Önce m, kg ve s'yi iç halkaya yerleştir; sonra sürat, kuvvet, basınç ve enerjiyi dış halkaya."
+      "Her kartın birimine bak. Birim başka birimlerden kuruluyor mu (m/s, N = kg·m/s² gibi)? Kuruluyorsa dış halkaya, hiçbir birime bölünemiyorsa iç halkaya gider.",
+      "İç halkada 7 temel nicelik var: uzunluk (m), kütle (kg), zaman (s), elektrik akımı (A), sıcaklık (K), madde miktarı (mol) ve ışık şiddeti (cd). Geri kalan 5 kart türetilmiştir.",
+      "Önce m, kg ve s kartlarını iç halkaya yerleştir; sonra A, K, mol ve cd'yi. Ardından sürat, alan, kuvvet, basınç ve enerjiyi dış halkaya tak. Bir kart takılmıyorsa ARGE hangi temel niceliğin eksik olduğunu söyler."
     ]
   }
 }

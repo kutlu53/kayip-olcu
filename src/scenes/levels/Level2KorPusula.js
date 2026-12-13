@@ -10,7 +10,7 @@ import { navKoprusuDokusu } from '../../art/Navigasyon.js';
 import { keremVideoOlustur } from '../../art/Characters.js';
 import { tibbiKapsulDokusu } from '../../art/Port.js';
 import { karistir } from '../../art/Rastgele.js';
-import { PEDAGOJIK } from '../../config/colors.js';
+import { PEDAGOJIK, zemin as zeminRengi } from '../../config/colors.js';
 
 const doldur = (s, d) => s.replace(/\{(\w+)\}/g, (_, k) => (k in d ? d[k] : `{${k}}`));
 // Pusula acisi (kuzeyden saat yonunde) -> ekran yonu (y asagi)
@@ -46,7 +46,7 @@ export default class Level2KorPusula extends BolumTemel {
   // Radar haritasi: merkez istasyon, halkalar 100 km'de bir, K-D-G-B
   radarKur(cx, cy, r, menzilKm) {
     const g = this.ekle(this.add.graphics());
-    g.fillStyle(0x04080d, 0.85).fillCircle(cx, cy, r);
+    g.fillStyle(zeminRengi('ekran'), 0.85).fillCircle(cx, cy, r);
     g.lineStyle(1.5, 0x5fe3e8, 0.4);
     for (let km = 100; km <= menzilKm; km += 100) {
       g.strokeCircle(cx, cy, (r * km) / menzilKm);
@@ -172,12 +172,18 @@ export default class Level2KorPusula extends BolumTemel {
     this.adimBaslat({ no: 1, baslik: k.baslik, ipuclari: k.ipuclari, ad: 'kesif2' });
     this.yonerge(k.yonerge);
     this.deneyTablosu = [];
+    // Ipucu, ekrandaki deneye (kuvvet, kutle, …) gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const d = k.deneyler[this.deneyNo];
+      return d ? { anahtar: d.ad, ipuclari: d.ipuclari } : null;
+    });
     this.deney(0);
   }
 
   deney(i) {
     const k = veri.kesif2;
     const d = k.deneyler[i];
+    this.deneyNo = i;
     if (this.deneyNesneleri) this.deneyNesneleri.forEach((n) => n.destroy());
     const nesneler = [];
     const ekle = (n) => {
@@ -185,7 +191,7 @@ export default class Level2KorPusula extends BolumTemel {
       return this.ekle(n);
     };
     const g = ekle(this.add.graphics());
-    g.fillStyle(0x04080d, 0.88).fillRoundedRect(40, 160, 520, 330, 10);
+    g.fillStyle(zeminRengi('ekran'), 0.88).fillRoundedRect(40, 160, 520, 330, 10);
     g.lineStyle(1.5, 0x5fe3e8, 0.4).strokeRoundedRect(40, 160, 520, 330, 10).lineBetween(300, 175, 300, 475);
     ekle(this.add.text(170, 176, 'KUZEYE', { fontFamily: MONO, fontSize: '14px', color: '#5FE3E8' }).setOrigin(0.5, 0));
     ekle(this.add.text(430, 176, 'GÜNEYE', { fontFamily: MONO, fontSize: '14px', color: '#5FE3E8' }).setOrigin(0.5, 0));
@@ -288,6 +294,13 @@ export default class Level2KorPusula extends BolumTemel {
     this.ekle(this.add.image(...this.hedef, tibbiKapsulDokusu(this, 'KURTARMA')).setScale(0.18));
     this.rotaG = this.ekle(this.add.graphics());
     this.kartlar = k.nicelikler.map((n, j) => this.etiketKarti(n, 125 + (j % 2) * 175, 200 + Math.floor(j / 2) * 64));
+    // Ipucu: rota saptiysa hala yanlis etiketli ilk nicelik, yoksa en son dokunulan nicelik icin gelir
+    this.sonKart = null;
+    this.hataliKartlar = [];
+    this.ipucu.baglamAyarla(() => {
+      const kart = this.hataliKartlar.find((c) => c.etiket !== c.n.tur) || this.sonKart;
+      return kart ? { anahtar: kart.n.ad, ipuclari: k.nicelikIpuclari[kart.n.ad] } : null;
+    });
     this.cizDugme = this.ekle(dugme(this, 212, 548, 'ROTAYI ÇİZ  ▸', () => this.rotaCiz(), { genislik: 300, yukseklik: 56, birincil: true, boyut: 18 }));
   }
 
@@ -304,7 +317,7 @@ export default class Level2KorPusula extends BolumTemel {
       g.clear();
       isaret.clear();
       const renk = vurgu ? 0xd64545 : kap.etiket === 'vektorel' ? PEDAGOJIK.vektor : kap.etiket === 'skaler' ? PEDAGOJIK.skaler : 0x3a4656;
-      g.fillStyle(0x0b1426, 0.95).fillRoundedRect(-82, -27, 164, 54, 10);
+      g.fillStyle(zeminRengi('kart'), 0.95).fillRoundedRect(-82, -27, 164, 54, 10);
       g.lineStyle(vurgu ? 3 : 2, renk, kap.etiket || vurgu ? 1 : 0.7).strokeRoundedRect(-82, -27, 164, 54, 10);
       // Renk + desen: yonlu icin ok, yonsuz icin nokta (renk korlugu)
       if (kap.etiket === 'vektorel') {
@@ -318,6 +331,7 @@ export default class Level2KorPusula extends BolumTemel {
     kap.ciz();
     kap.setSize(164, 54).setInteractive({ useHandCursor: true });
     kap.on('pointerup', () => {
+      this.sonKart = kap;
       kap.etiket = kap.etiket === 'vektorel' ? 'skaler' : 'vektorel';
       kap.ciz();
       this.rotaG.clear();
@@ -330,6 +344,7 @@ export default class Level2KorPusula extends BolumTemel {
     const eksik = this.kartlar.filter((c) => !c.etiket).length;
     if (eksik) return this.diyalog.soyle('ARGE', doldur(k.eksik, { sayi: eksik }));
     const yanlislar = this.kartlar.filter((c) => c.etiket !== c.n.tur);
+    this.hataliKartlar = yanlislar;
     const dogru = yanlislar.length === 0;
     const oncelik = ['M_SURAT_HIZ_AYNI', 'M_KUTLE_YONLU', 'M_SKALER_YONLU', 'M_YON_ONEMSIZ'];
     const kodlar = yanlislar.map((c) => c.n.yanilgi);

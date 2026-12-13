@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { yildizDokusu } from '../art/Starfield.js';
+import { canliZeminDokusu } from '../art/CanliZemin.js';
+import { canliMi } from '../config/colors.js';
 import { dunyaDokusu } from '../art/Earth.js';
 import { Arge } from '../art/Arge.js';
 import { dugme } from '../ui/Dugme.js';
@@ -30,10 +32,11 @@ export default class MenuScene extends Phaser.Scene {
     // Sahne nesnesi yeniden kullanilir: durum her giriste sifirlanir
     this.giriliyor = false;
     this.form = null;
-    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' }));
+    if (canliMi()) this.add.image(640, 360, canliZeminDokusu(this, 'menu'));
+    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' })).setAlpha(canliMi() ? 0.6 : 1);
     this.add.image(640, 360, yildizDokusu(this, { katman: 'yakin' }));
     this.dunya = this.add.image(640, 470, dunyaDokusu(this, { ufukY: 410, safak: 'sag' }));
-    this.add.rectangle(640, 360, 1280, 720, 0x05070d, 0.45);
+    this.add.rectangle(640, 360, 1280, 720, 0x05070d, canliMi() ? 0.15 : 0.45);
 
     this.arge = new Arge(this, 640, 78, { yaricap: 40, durum: 7 });
     this.add
@@ -46,7 +49,7 @@ export default class MenuScene extends Phaser.Scene {
       .setAlpha(0.85);
 
     this.ayarSatiri();
-    muzikBaslat(null);
+    muzikBaslat('menu');
     okumaDurdur();
     sesleriYukle();
     this.icerik = this.add.container(0, 0);

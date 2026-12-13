@@ -9,11 +9,19 @@ import { aktifOyuncu, aktifiKaydet } from '../systems/SaveSystem.js';
 import { olayKaydet } from '../systems/Telemetry.js';
 import { efekt, muzikBaslat, seslendirmeCal, seslendirmeDurdur } from '../systems/Ses.js';
 import { guc } from '../systems/SaveSystem.js';
-import { oku, okumaSuresi, durdur as okumaDurdur } from '../systems/SesliOkuma.js';
+import { oku, okumaSuresi, okumaSuruyor, durdur as okumaDurdur } from '../systems/SesliOkuma.js';
 import { sablonDoldur } from '../systems/DialogueSystem.js';
 
 // Katman olaylarinin sesi; JSON'da bir olaya "ses" alani eklenirse o calar
 const OLAY_SESLERI = { kilitle: 'kilit', atesle: 'itici', isiklariSondur: 'gucKesik', isiklariYak: 'gucAcik' };
+
+// Ara sahne basligi anlaticinin okuyacagi bicimde: "BÖLÜM 4 · KENETLENME" -> "Bölüm 4, kenetlenme"
+export function baslikOkunusu(metin) {
+  const s = String(metin || '')
+    .toLocaleLowerCase('tr')
+    .replace(/(\d{2})\.(\d{2})/g, 'saat $1:$2');
+  return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+}
 
 const CX = 640;
 const CY = 360;
@@ -52,7 +60,8 @@ export default class CutsceneScene extends Phaser.Scene {
       okumaDurdur();
       this.scene.stop('CutsceneOverlay');
     });
-    muzikBaslat(guc());
+    // Ara sahneler sinematik ortam muzigini calar; ara sahne kendi temasini isteyebilir (Final: ana tema)
+    muzikBaslat(this.tanim.muzik || 'ortam', guc());
     this.scene.launch('CutsceneOverlay', { sahne: this });
   }
 
@@ -103,29 +112,60 @@ export default class CutsceneScene extends Phaser.Scene {
 
     const zamanla = (ms, fn) => panel.zamanlayicilar.push(this.time.delayedCall(ms, fn));
     for (const o of p.olaylar || []) zamanla(o.ms, () => this.olayCalistir(o, panel));
-    for (const b of p.basliklar || []) zamanla(b.ms, () => this.overlay.baslik(b));
-    for (const s of p.altyazilar || []) {
-      zamanla(s.ms, () => {
-        const metin = sablonDoldur(s.metin);
-        // Uzun cumle (or. ogrencinin kendi kurali) en hizli okumada bile sigmiyorsa altyazi ve panel uzar
-        const okuma = s.ses ? 0 : okumaSuresi(s.konusan, metin, { kaynak: 'sahne', sureMs: s.sureMs });
-        const sure = Math.max(s.sureMs || 3000, okuma + 300);
-        this.overlay.altyazi({ ...s, sureMs: sure });
-        if (s.ses) seslendirmeCal(s.ses);
-        else oku(s.konusan, metin, { sureMs: s.sureMs, bozuk: s.bozuk, kaynak: 'sahne' });
-        if (s.konusan === 'ARGE') panel.katmanlar.forEach((L) => L.nesne.konus && L.nesne.konus(sure));
-        const gereken = s.ms + okuma + 700;
-        if (gereken > panel.bitisMs) {
-          panel.bitis.remove(false);
-          panel.bitisMs = gereken;
-          panel.bitis = this.time.delayedCall(gereken - s.ms, () => this.sonraki());
-          panel.zamanlayicilar.push(panel.bitis);
-        }
+    // Konusmalar ust uste binmez ve hizlanmaz (okuma hizi her yerde ayni): bir altyazi, oncekinin tahmini okuma
+    // suresi bitmeden baslamaz; geciken altyazi kadar panel de uzar
+    const gecen = () => this.time.now - panel.baslangic;
+    panel.konusmaSonu = 0;
+    const uzat = (gereken) => {
+      if (gereken <= panel.bitisMs) return;
+      panel.bitis.remove(false);
+      panel.bitis = this.time.delayedCall(gereken - gecen(), () => this.otomatikSonraki(panel));
+      panel.bitisMs = gereken;
+      panel.zamanlayicilar.push(panel.bitis);
+    };
+    for (const b of p.basliklar || []) {
+      zamanla(b.ms, () => {
+        this.overlay.baslik(b);
+        // Anlatici (erkek ses) bolum ve yer basliklarini okur
+        const metin = baslikOkunusu(b.metin);
+        const okuma = okumaSuresi('Anlatici', metin, { kaynak: 'sahne' });
+        if (!okuma) return;
+        oku('Anlatici', metin, { kuyruk: true, kaynak: 'sahne' });
+        panel.konusmaSonu = Math.max(panel.konusmaSonu, gecen()) + okuma + 250;
+        uzat(panel.konusmaSonu + 700);
       });
     }
+    const altyazilar = [...(p.altyazilar || [])].sort((x, y) => x.ms - y.ms);
+    const altyaziGoster = (i) => {
+      const s = altyazilar[i];
+      // Onceki konusma (or. anlaticinin okudugu baslik) hala suruyorsa onu bekler. Tahmini sure dolsa da ses
+      // gercekte surebilir (sesler farkli hizda okur): bitti olayi gelene kadar, en fazla 6 sn daha beklenir
+      const bekle = panel.konusmaSonu > gecen() + 50 ? panel.konusmaSonu - gecen() : okumaSuruyor() && gecen() < panel.konusmaSonu + 6000 ? 200 : 0;
+      if (bekle) {
+        uzat(gecen() + bekle + (p.sureMs - s.ms));
+        return zamanla(bekle, () => altyaziGoster(i));
+      }
+      const bas = gecen();
+      const metin = sablonDoldur(s.metin);
+      const okuma = s.ses ? 0 : okumaSuresi(s.konusan, metin, { kaynak: 'sahne' });
+      const sure = Math.max(s.sureMs || 3000, okuma + 300);
+      this.overlay.altyazi({ ...s, sureMs: sure });
+      if (s.ses) seslendirmeCal(s.ses);
+      else oku(s.konusan, metin, { bozuk: s.bozuk, kaynak: 'sahne', kuyruk: true });
+      if (s.konusan === 'ARGE') panel.katmanlar.forEach((L) => L.nesne.konus && L.nesne.konus(sure));
+      if (okuma) panel.konusmaSonu = Math.max(panel.konusmaSonu, bas) + okuma + 250;
+      uzat(bas + okuma + 700);
+      const sonraki = altyazilar[i + 1];
+      if (!sonraki) return;
+      const baslama = Math.max(sonraki.ms, panel.konusmaSonu);
+      // Geciken altyazi kendi suresiyle panelin sonuna sigsin
+      uzat(p.sureMs + (baslama - sonraki.ms));
+      zamanla(Math.max(0, baslama - gecen()), () => altyaziGoster(i + 1));
+    };
     panel.bitisMs = p.sureMs;
-    panel.bitis = this.time.delayedCall(p.sureMs, () => this.sonraki());
+    panel.bitis = this.time.delayedCall(p.sureMs, () => this.otomatikSonraki(panel));
     panel.zamanlayicilar.push(panel.bitis);
+    if (altyazilar.length) zamanla(altyazilar[0].ms, () => altyaziGoster(0));
     this.kameraUygula(panel, this.time.now);
     return panel;
   }
@@ -173,6 +213,16 @@ export default class CutsceneScene extends Phaser.Scene {
       this.kameraUygula(panel, zaman);
       for (const L of panel.katmanlar) if (L.nesne.guncelle) L.nesne.guncelle(zaman, delta);
     }
+  }
+
+  // Panel suresi doldu: okunan cumle bitmeden gecilmez (en fazla 8 sn beklenir; ses takilirsa sahne durmasin)
+  otomatikSonraki(panel, bekledi = 0) {
+    if (panel !== this.panel) return;
+    if (okumaSuruyor() && bekledi < 8000) {
+      panel.zamanlayicilar.push(this.time.delayedCall(250, () => this.otomatikSonraki(panel, bekledi + 250)));
+      return;
+    }
+    this.sonraki();
   }
 
   // elle: oyuncu dokundu ya da tusa basti (son panelde sahneyi bitirmek atlama sayilir)

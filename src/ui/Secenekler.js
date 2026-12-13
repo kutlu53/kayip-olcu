@@ -1,4 +1,6 @@
 import { YAZI } from './tipografi.js';
+import { durdur as okumaDurdur } from '../systems/SesliOkuma.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 // Tahmin kartlari: secilen kart vurgulanir; "Yanlis!" gosterilmez, sonuc deneyde gorulur (CLAUDE.md §6)
 export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, yukseklik = 56 } = {}) {
@@ -15,7 +17,7 @@ export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, 
     const g = sahne.add.graphics();
     const ciz = (durum) => {
       g.clear();
-      g.fillStyle(0x0b1426, durum === 'secili' ? 1 : 0.85).fillRoundedRect(-genislik / 2, -h / 2, genislik, h, 10);
+      g.fillStyle(zeminRengi('kart'), durum === 'secili' ? 1 : 0.85).fillRoundedRect(-genislik / 2, -h / 2, genislik, h, 10);
       g.lineStyle(durum === 'secili' ? 3 : 2, 0x5fe3e8, durum === 'pasif' ? 0.2 : durum === 'secili' ? 1 : 0.55);
       g.strokeRoundedRect(-genislik / 2, -h / 2, genislik, h, 10);
     };
@@ -26,6 +28,8 @@ export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, 
     kart.on('pointerout', () => kart.aktif !== false && ciz('normal'));
     kart.on('pointerup', () => {
       if (kart.aktif === false) return;
+      // Cevap verilince soru okumasi kesilir; ARGE'nin tepkisi hemen duyulsun
+      okumaDurdur();
       for (const k of kartlar) {
         k.aktif = false;
         k.disableInteractive();
@@ -41,5 +45,7 @@ export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, 
     return kart;
   });
   kap.yukseklik = ust - y;
+  // Bolum sahnesinde soru ve secenekler anlatici sesiyle okunur, okunan kisim sariya doner (BolumTemel.anlat)
+  if (sahne.anlat) sahne.anlat([{ yazi: soruYazi }, ...kartlar.map((k) => ({ yazi: k.yazi }))]);
   return kap;
 }

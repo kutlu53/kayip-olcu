@@ -1,10 +1,11 @@
 import { YAZI, aralikli } from './tipografi.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 // Hologram cam zemin (sabit cizim)
 export function camZemin(sahne, x, y, genislik, yukseklik, alfa = 0.82) {
   const g = sahne.add.graphics();
-  g.fillStyle(0x05070d, alfa).fillRoundedRect(x, y, genislik, yukseklik, 12);
-  g.lineStyle(1.5, 0x5fe3e8, 0.4).strokeRoundedRect(x, y, genislik, yukseklik, 12);
+  g.fillStyle(zeminRengi('panel'), alfa).fillRoundedRect(x, y, genislik, yukseklik, 12);
+  g.lineStyle(1.5, 0x5fe3e8, zeminRengi('kenarAlfa')).strokeRoundedRect(x, y, genislik, yukseklik, 12);
   return g;
 }
 

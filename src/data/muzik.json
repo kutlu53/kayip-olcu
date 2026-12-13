@@ -1,0 +1,114 @@
+{
+  "_aciklama": [
+    "Kodla calinan muzik temalari (systems/Muzik.js). Her desen 16 adimdir (bir olcu = 4 vurus x 4 onaltilik).",
+    "kok: tonun MIDI numarasi (60 = Do4). dizi: major | minor | dorian | miksolidyen | lidyen. akorlar: her olcunun akoru (dizinin kacinci derecesi).",
+    "davul: x = vurus, . = bos. bas ve arp: 1 3 5 = akorun kok, ucluk, besli sesi; 8 = bir oktav yukaridaki kok; - = onceki notayi uzat; . = sus.",
+    "melodi: her olcu icin 16 adim; 1-7 dizinin dereceleri, 8 ve 9 bir oktav yukaridaki 1 ve 2, 0 bir oktav asagidaki 7; - uzat; . sus.",
+    "katmanlar: katmanin calmasi icin gereken en az guc (acilan sistem sayisi). salinim: 0 duz, 0.2 belirgin swing.",
+    "seviye: her katmanin ses duzeyi carpani (1 = varsayilan)."
+  ],
+  "menu": {
+    "ad": "Ana tema · Kayıp Ölçü",
+    "bpm": 112, "kok": 62, "dizi": "major",
+    "akorlar": [1, 5, 6, 4],
+    "davul": { "kick": "x.....x...x.....", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x.", "acik": "..............x." },
+    "bas": "1..1..1.1..8..5.",
+    "arp": "1.5.8.5.1.5.8.5.",
+    "ped": true,
+    "melodi": [
+      "3--5--8-7---5---", "2--5--7-6---5---", "3--6--8-7---6---", "4--6--8-9---8---",
+      "8---7-5-3---5---", "7---5-2-5---7---", "8---6-3-6---8---", "9---8---6---5---"
+    ],
+    "sesler": { "bas": "testere", "arp": "kare", "melodi": "kare", "ped": "testere" }
+  },
+  "harita": {
+    "ad": "İstasyon haritası",
+    "bpm": 96, "kok": 53, "dizi": "major", "salinim": 0.15,
+    "akorlar": [1, 6, 2, 5],
+    "davul": { "kick": "x......x..x.....", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x." },
+    "bas": "1...5...1..3.5..",
+    "arp": "1.3.5.3.8.5.3.5.",
+    "ped": true,
+    "melodi": ["5---3---5-6-5---", "6---8---6-5-3---", "4---2---4-5-6---", "5---7---9---5---"],
+    "sesler": { "bas": "ucgen", "arp": "sinus", "melodi": "ucgen", "ped": "testere" },
+    "katmanlar": { "davul": 0, "bas": 0, "ped": 0, "arp": 2, "melodi": 4 }
+  },
+  "bolum1": {
+    "ad": "Uyanış",
+    "bpm": 108, "kok": 57, "dizi": "minor",
+    "akorlar": [1, 6, 3, 7],
+    "davul": { "kick": "x...x...x...x...", "snare": "....x.......x...", "hat": "..x...x...x...x." },
+    "bas": "1.1.1.1.1.1.5.8.",
+    "arp": "1358135813581358",
+    "melodi": ["5-----3-5-----8-", "6-----3-6-----8-", "5-----3-5-----7-", "7-----5-4---2---"],
+    "sesler": { "bas": "testere", "arp": "kare", "melodi": "ucgen" },
+    "seviye": { "arp": 0.7 }
+  },
+  "bolum2": {
+    "ad": "Kör Pusula",
+    "bpm": 116, "kok": 64, "dizi": "dorian",
+    "akorlar": [1, 4, 1, 7],
+    "davul": { "kick": "x..x..x...x..x..", "snare": "....x.......x...", "hat": "xx.xxx.xxx.xxx.x" },
+    "bas": "1..1..1.8..1..5.",
+    "arp": "1.3.5.8.5.3.1.3.",
+    "melodi": ["5--5--3-5---8---", "6--6--4-6---8---", "8--7--5-3---5---", "7--6--4-2---7---"],
+    "sesler": { "bas": "kare", "arp": "ucgen", "melodi": "kare" }
+  },
+  "bolum3": {
+    "ad": "Römorkör",
+    "bpm": 104, "kok": 55, "dizi": "miksolidyen", "salinim": 0.12,
+    "akorlar": [1, 7, 4, 1],
+    "davul": { "kick": "x..x...x.x..x...", "snare": "....x..x....x...", "hat": "x.xxx.xxx.xxx.xx" },
+    "bas": "1.18..1.5.1.8.5.",
+    "arp": "..1...5...1...8.",
+    "melodi": ["5.5.3.5...8.5...", "7.7.4.6...8.7...", "8.8.6.4...6.8...", "5.3.1.3.5---...."],
+    "sesler": { "bas": "testere", "arp": "kare", "melodi": "kare" }
+  },
+  "bolum4": {
+    "ad": "Kenetlenme",
+    "bpm": 120, "kok": 60, "dizi": "minor",
+    "akorlar": [1, 6, 7, 1],
+    "davul": { "kick": "x...x...x...x...", "snare": "....x.......x...", "hat": "..x...x...x...x.", "acik": "......x.......x." },
+    "bas": "1818181818181818",
+    "arp": "1358535813585358",
+    "ped": true,
+    "melodi": ["5-------3---5---", "6-------8---6---", "7-------9---7---", "8-------5---3---"],
+    "sesler": { "bas": "testere", "arp": "testere", "melodi": "kare", "ped": "testere" },
+    "seviye": { "bas": 0.8, "arp": 0.6 }
+  },
+  "bolum5": {
+    "ad": "Dört Kuvvet",
+    "bpm": 124, "kok": 59, "dizi": "minor",
+    "akorlar": [1, 6, 3, 7],
+    "davul": { "kick": "x...x...x...x...", "snare": "....x.......x...", "hat": "..x...x...x...x.", "acik": "..x...x...x...x." },
+    "bas": "..1...1...1...1.",
+    "arp": "1538153815381538",
+    "ped": true,
+    "melodi": ["8---5---3---5---", "8---6---3---6---", "7---5---3---5---", "7---4---2---7---"],
+    "sesler": { "bas": "kare", "arp": "kare", "melodi": "testere", "ped": "testere" },
+    "seviye": { "arp": 0.6, "melodi": 0.8 }
+  },
+  "bolum6": {
+    "ad": "Kim Hareket Ediyor?",
+    "bpm": 100, "kok": 58, "dizi": "lidyen", "salinim": 0.2,
+    "akorlar": [1, 2, 1, 5],
+    "davul": { "kick": "x.....x.x.......", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x." },
+    "bas": "1.5.8.5.1.5.8.5.",
+    "arp": "1...5...3...8...",
+    "melodi": ["3-4-5---8---5---", "2-3-4---6---4---", "5-4-3---1---3---", "5---7---9---5---"],
+    "sesler": { "bas": "ucgen", "arp": "sinus", "melodi": "kare" },
+    "seviye": { "arp": 1.4 }
+  },
+  "bolum7": {
+    "ad": "Son Onarım",
+    "bpm": 128, "kok": 54, "dizi": "minor",
+    "akorlar": [1, 1, 6, 7],
+    "davul": { "kick": "x...x...x...x..x", "snare": "....x.......x.x.", "hat": "xxxxxxxxxxxxxxxx" },
+    "bas": "1.1.1.1.1.1.8.1.",
+    "arp": "1358851313588531",
+    "ped": true,
+    "melodi": ["5---5---5-6-5---", "3---3---3-4-5---", "6---6---8-6-3---", "7---7---9-8-7---"],
+    "sesler": { "bas": "testere", "arp": "kare", "melodi": "testere", "ped": "testere" },
+    "seviye": { "hat": 0.6, "arp": 0.6, "melodi": 1.2 }
+  }
+}

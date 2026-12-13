@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import bolumler from '../data/levels.json';
 import araSahneler from '../data/cutscenes.json';
 import { yildizDokusu } from '../art/Starfield.js';
+import { canliZeminDokusu } from '../art/CanliZemin.js';
+import { canliMi } from '../config/colors.js';
 import { dunyaDokusu } from '../art/Earth.js';
 import { ustCubuk, UST_YUKSEKLIK } from '../ui/UstCubuk.js';
 import { diyalogPaneli } from '../ui/DiyalogPaneli.js';
@@ -38,10 +40,11 @@ export default class HubScene extends Phaser.Scene {
       return;
     }
     const n = guc(this.oyuncu);
-    muzikBaslat(n);
+    muzikBaslat('harita', n);
     okumaDurdur();
 
-    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' }));
+    if (canliMi()) this.add.image(640, 360, canliZeminDokusu(this, 'harita'));
+    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' })).setAlpha(canliMi() ? 0.6 : 1);
     this.add.image(640, 360, yildizDokusu(this, { katman: 'yakin' })).setAlpha(0.7);
     this.add.image(470, 480, dunyaDokusu(this, { ufukY: 660, safak: 'sol' })).setAlpha(0.8);
 

@@ -59,6 +59,11 @@ export class Diyalog {
     return ms;
   }
 
+  // Siradaki (henuz soylenmemis) replik var mi: anlatici yonergeyi bunlar bitince okur
+  bekleyenVar() {
+    return this.zamanlayicilar.some((z) => !z.hasDispatched);
+  }
+
   durdur() {
     for (const z of this.zamanlayicilar) z.remove(false);
     this.zamanlayicilar = [];

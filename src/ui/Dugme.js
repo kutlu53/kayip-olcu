@@ -1,5 +1,6 @@
 import { YAZI } from './tipografi.js';
 import { efekt } from '../systems/Ses.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 // Hologram cam dugme. Dokunma hedefi en az 48 px (CLAUDE.md §0)
 export function dugme(sahne, x, y, metin, tiklama, secenek = {}) {
@@ -10,7 +11,7 @@ export function dugme(sahne, x, y, metin, tiklama, secenek = {}) {
   const ciz = (vurgu) => {
     zemin.clear();
     if (birincil) zemin.fillStyle(0x5fe3e8, vurgu ? 0.3 : 0.2);
-    else zemin.fillStyle(0x0b1426, vurgu ? 0.9 : 0.7);
+    else zemin.fillStyle(zeminRengi('kart'), vurgu ? 0.95 : 0.8);
     zemin.fillRoundedRect(-genislik / 2, -yukseklik / 2, genislik, yukseklik, 10);
     zemin.lineStyle(2, 0x5fe3e8, vurgu ? 1 : 0.6);
     zemin.strokeRoundedRect(-genislik / 2, -yukseklik / 2, genislik, yukseklik, 10);

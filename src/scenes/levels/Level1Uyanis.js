@@ -7,8 +7,15 @@ import { cip } from '../../ui/Cip.js';
 import { dugme } from '../../ui/Dugme.js';
 import { YAZI, MONO, aralikli } from '../../ui/tipografi.js';
 import { kontrolOdasiDokusu } from '../../art/Interiors.js';
+import { KORIDOR, ODA, koridorDokusu, kapiKanadiCiz, odaArkaDokusu, odaOrtaDokusu, odaOnDokusu, odaIsikDokusu, gosterge } from '../../art/KontrolOdasi.js';
+import { ilkSahis } from '../../ui/IlkSahis.js';
+import { efekt } from '../../systems/Ses.js';
+import { durdur as okumaDurdur } from '../../systems/SesliOkuma.js';
+import { ayarlar } from '../../config/settings.js';
 import { kivilcimYayici } from '../../fx/Particles.js';
 import { karistir } from '../../art/Rastgele.js';
+import { zemin as zeminRengi, canliMi } from '../../config/colors.js';
+import { simgeCiz, NICELIK_SIMGESI } from '../../ui/Simgeler.js';
 
 const doldur = (sablon, degerler) => sablon.replace(/\{(\w+)\}/g, (_, k) => (k in degerler ? degerler[k] : `{${k}}`));
 const buyukHarf = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
@@ -39,74 +46,174 @@ export default class Level1Uyanis extends BolumTemel {
     }
   }
 
-  // ---------------- KESIF 1: sensor ekranlari ----------------
+  // ---------------- KESIF 1: kontrol odasi (birinci sahis) ----------------
+  // Uygulama geri bildirimi madde 7: once koridordan kapiya suzulunur, sonra odadaki sekiz gercek
+  // gostergenin birimi duzeltilir. Mikro yercekiminde yurunmez, tutunma rayindan cekerek suzulunur.
   kesif1() {
     const k = veri.kesif1;
     this.adimBaslat({ no: 0, baslik: k.baslik, ipuclari: k.ipuclari, ad: 'kesif1' });
-    this.yonerge(k.yonerge);
-    let secSensor = null;
-    let secBirim = null;
-    let kalan = k.sensorler.length;
+    this.yonerge(k.koridor.yonerge);
+    const ALAN = { x: 40, y: 150, genislik: 880, yukseklik: 400 };
 
-    const ekranlar = k.sensorler.map((s, i) => {
-      const x = 40 + (i % 4) * 217 + 102;
-      const y = 205 + Math.floor(i / 4) * 106;
-      const kap = this.ekle(this.add.container(x, y));
-      const g = this.add.graphics();
-      const baslik = this.add.text(-92, -36, s.ad, { fontFamily: MONO, fontSize: '12px', color: '#8A96A6' });
-      const deger = this.add.text(-92, -8, `${s.deger} ??`, { fontFamily: MONO, fontSize: '26px', fontStyle: 'bold', color: '#FF6B6B' });
-      kap.add([g, baslik, deger]);
-      kap.ciz = (d) => {
-        const kenar = { bos: [0x3a4656, 1], secili: [0x5fe3e8, 1], dogru: [0x5fe3e8, 0.5], yanlis: [0xd64545, 1] }[d];
-        g.clear();
-        g.fillStyle(0x04080d, 0.95).fillRoundedRect(-102, -46, 205, 92, 8);
-        g.lineStyle(d === 'secili' ? 3 : 2, kenar[0], kenar[1]).strokeRoundedRect(-102, -46, 205, 92, 8);
-      };
-      kap.durum = 'bos';
-      kap.ciz('bos');
-      kap.deger = deger;
-      kap.setSize(205, 92).setInteractive({ useHandCursor: true });
-      kap.on('pointerup', () => {
-        if (kap.durum === 'dogru') return;
-        secSensor = i;
-        ekranlar.forEach((e, j) => e.durum !== 'dogru' && e.ciz(j === i ? 'secili' : e.durum));
-        if (secBirim) ata(i, secBirim.birim, secBirim);
+    const gor = this.ekle(ilkSahis(this, { ...ALAN, etiket: 'KORİDOR' }));
+    const kat = gor.katman(1, 1);
+    kat.add(this.add.image(0, 0, koridorDokusu(this)).setOrigin(0));
+    const { x: kx, y: ky, w: kw } = KORIDOR.kapi;
+    const solKanat = this.add.graphics({ x: kx - kw / 2, y: ky });
+    const sagKanat = this.add.graphics({ x: kx + kw / 2, y: ky });
+    kapiKanadiCiz(solKanat, -1);
+    kapiKanadiCiz(sagKanat, 1);
+    // Kapinin ardinda odanin kirmizi acil durum isigi
+    const ic = this.add.rectangle(kx, ky, kw, KORIDOR.kapi.h, 0x2a0f14, 1);
+    kat.add([ic, solKanat, sagKanat]);
+    const kapi = this.add.zone(kx, ky, kw + 120, KORIDOR.kapi.h + 80);
+    kat.add(kapi);
+    gor.dokunulur(kapi, kw + 120, KORIDOR.kapi.h + 80);
+    let acildi = false;
+    kapi.on('pointerup', () => {
+      if (acildi) return;
+      acildi = true;
+      efekt('kilit');
+      this.diyalog.soyle('ARGE', k.koridor.arge);
+      this.tweens.add({ targets: [solKanat, sagKanat], scaleX: 0, delay: 250, duration: ayarlar.hareketiAzalt ? 1 : 750, ease: 'Sine.easeInOut' });
+      gor.suzul(kx, ky, {
+        z: 3.4,
+        sure: 2100,
+        bitti: () => {
+          const kara = this.ekle(this.add.rectangle(ALAN.x + ALAN.genislik / 2, ALAN.y + ALAN.yukseklik / 2, ALAN.genislik, ALAN.yukseklik, 0x000000, 0).setDepth(45));
+          this.tweens.add({
+            targets: kara,
+            alpha: 1,
+            duration: ayarlar.hareketiAzalt ? 1 : 250,
+            onComplete: () => {
+              gor.destroy();
+              odaKur(kara);
+            }
+          });
+        }
       });
-      return kap;
+    });
+
+    // ----- Oda -----
+    let secSensor = null; // yakin planda acik gosterge
+    let sonSensor = null;
+    let newtonAcik = false;
+    let kalan = k.sensorler.length;
+    let oda = null;
+    let kucukler = [];
+    let yakin = null; // { perde, buyuk, yazi, geri }
+    // Ipucu, ogrencinin en son yaklastigi (henuz cozulmemis) gostergeye gore gelir; Newton sorusunda o soruya gore
+    this.ipucu.baglamAyarla(() => {
+      if (newtonAcik) return { anahtar: 'newton', ipuclari: k.newtonIpuclari };
+      if (sonSensor === null || kucukler[sonSensor].durum === 'dogru') return null;
+      const s = k.sensorler[sonSensor];
+      return { anahtar: s.nicelik, ipuclari: k.sensorIpuclari[s.nicelik] };
     });
 
     const birimler = Object.keys(veri.birimler);
     const cipler = karistir(birimler).map((b, i) =>
-      this.ekle(
-        cip(this, 63 + 46 + i * 106, 430, b, (c) => {
-          if (secSensor !== null) return ata(secSensor, b, c);
-          secBirim = { birim: b, cip: c };
-          cipler.forEach((d) => d.durum !== 'pasif' && d.durumAyarla(d === c ? 'secili' : 'normal'));
-        }, { genislik: 92 })
-      )
+      this.ekle(Object.assign(cip(this, 158 + i * 100, 602, b, () => secSensor !== null && ata(secSensor, b), { genislik: 92 }).setVisible(false), { birim: b }))
     );
+    const kivilcim = this.ekle(kivilcimYayici(this, 0, 0).setDepth(30));
+
+    const odaKur = (kara) => {
+      this.yonerge(k.yonerge);
+      oda = this.ekle(ilkSahis(this, { ...ALAN, dunyaGenislik: ODA.orta, etiket: 'KONTROL ODASI' }));
+      const KATMAN = { arka: { f: 0.75, kap: oda.katman(0.75, 0.55) }, orta: { f: 1, kap: oda.katman(1, 1) } };
+      KATMAN.arka.kap.add(this.add.image(0, 0, odaArkaDokusu(this)).setOrigin(0));
+      KATMAN.orta.kap.add(this.add.image(0, 0, odaOrtaDokusu(this)).setOrigin(0));
+      kucukler = k.sensorler.map((s, i) => {
+        const yer = k.gostergeler[s.nicelik];
+        const katman = KATMAN[yer.katman];
+        const isik = this.add.image(yer.x, yer.y, odaIsikDokusu(this)).setScale(yer.w / 90).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+        const g = gosterge(this, { ad: s.ad, alet: yer.alet, deger: s.deger, dolu: yer.dolu }, yer.w).setPosition(yer.x, yer.y);
+        katman.kap.add([isik, g]);
+        g.isik = isik;
+        g.yer = yer;
+        g.f = katman.f;
+        oda.dokunulur(g, yer.w, yer.w * 0.75);
+        g.on('pointerup', () => oda.tiklamaGecerli() && !yakin && !newtonAcik && yaklas(i));
+        return g;
+      });
+      // On plan (koltuk sirtlari, kablo) en hizli kayar ve suzulurken en cok buyur: derinlik
+      oda.katman(1.3, 2.2).add(this.add.image(0, 0, odaOnDokusu(this)).setOrigin(0));
+      oda.isaretler(() => kucukler.map((g) => ({ oran: oda.seritOrani(g.yer.x, g.f), durum: g.durum })));
+      // Gosterge animasyonu saniyede ~20 kare (eski akilli tahtalarda yuk olmasin)
+      let son = 0;
+      this.guncelleyiciler.push((z) => {
+        if (z - son < 50) return;
+        son = z;
+        kucukler.forEach((g) => g.guncelle(z));
+        if (yakin) yakin.buyuk.guncelle(z);
+      });
+      // Varis: kapidan girerken oda biraz yakindan baslar
+      oda.kam.z = 1.25;
+      oda.uygula();
+      oda.kilitle(true);
+      kara.setDepth(45);
+      this.tweens.add({ targets: kara, alpha: 0, duration: ayarlar.hareketiAzalt ? 1 : 500 });
+      oda.geri({ sure: 900 });
+      this.diyalog.soyle('ARGE', k.odaGiris, true);
+    };
+
+    // Gostergeye suzul, yakin plani ac
+    const yaklas = (i) => {
+      sonSensor = i;
+      const g = kucukler[i];
+      if (g.durum !== 'dogru') g.durumAyarla(g.durum === 'yanlis' ? 'yanlis' : 'secili', g.durum === 'yanlis' ? g.sonBirim : null);
+      oda.suzul(g.yer.x, g.yer.y, { f: g.f, z: 1.8, sure: 850, bitti: () => yakinAc(i) });
+    };
+    const yakinAc = (i) => {
+      const s = k.sensorler[i];
+      const g = kucukler[i];
+      const cx = ALAN.x + ALAN.genislik / 2;
+      const perde = this.ekle(this.add.rectangle(cx, ALAN.y + ALAN.yukseklik / 2, ALAN.genislik, ALAN.yukseklik, 0x03050a, 0.6));
+      const buyuk = this.ekle(gosterge(this, { ad: s.ad, alet: g.yer.alet, deger: s.deger, dolu: g.yer.dolu }, 380).setPosition(cx, 378));
+      buyuk.durumAyarla(g.durum === 'secili' ? 'bos' : g.durum, g.durum === 'dogru' ? s.birim : g.sonBirim || null);
+      const yazi = this.yazi(ALAN.x + 210, ALAN.y + 26, doldur(k.yakinYonerge, { ad: buyukHarf(s.ad.toLocaleLowerCase('tr')) }), {
+        fontSize: '17px',
+        wordWrap: { width: ALAN.genislik - 230 }
+      }).setOrigin(0, 0.5);
+      const geri = this.ekle(dugme(this, ALAN.x + 100, ALAN.y + 32, '◀  Odaya dön', () => odayaDon(), { genislik: 176, yukseklik: 48, boyut: 16 }));
+      yakin = { perde, buyuk, yazi, geri };
+      secSensor = g.durum === 'dogru' ? null : i;
+      cipler.forEach((c) => c.setVisible(true).durumAyarla(g.durum === 'dogru' ? 'pasif' : 'normal'));
+      this.anlat([{ yazi }]);
+    };
+    const odayaDon = (bitti) => {
+      if (!yakin) return;
+      okumaDurdur();
+      Object.values(yakin).forEach((n) => n.destroy());
+      yakin = null;
+      secSensor = null;
+      cipler.forEach((c) => c.setVisible(false));
+      kucukler.forEach((g) => g.durum === 'secili' && g.durumAyarla('bos'));
+      oda.geri({ bitti });
+    };
+    const tus = (e) => e.key === 'Escape' && odayaDon();
+    this.input.keyboard?.on('keydown', tus);
+    this.ekle({ destroy: () => this.input.keyboard?.off('keydown', tus) });
 
     const ata = (i, birim) => {
       const s = k.sensorler[i];
-      const e = ekranlar[i];
-      secSensor = null;
-      secBirim = null;
-      cipler.forEach((d) => d.durum === 'secili' && d.durumAyarla('normal'));
-      e.deger.setText(`${s.deger} ${birim}`);
+      const g = kucukler[i];
       if (birim === s.birim) {
-        e.durum = 'dogru';
-        e.ciz('dogru');
-        e.deger.setColor('#5FE3E8');
-        e.disableInteractive();
+        secSensor = null;
+        g.durumAyarla('dogru', birim);
+        yakin.buyuk.durumAyarla('dogru', birim);
+        cipler.forEach((c) => c.durumAyarla(c.birim === birim ? 'dogru' : 'pasif'));
+        this.tweens.add({ targets: g.isik, alpha: 0.4, duration: 900 });
         this.cevap({ dogru: true, ayrinti: `sensor ${s.nicelik}: ${birim}` });
         this.diyalog.soyle('ARGE', doldur(k.dogru, { deger: s.deger, birim }));
         kalan -= 1;
-        if (kalan === 0) this.time.delayedCall(1200, () => newtonSorusu());
+        this.time.delayedCall(1500, () => odayaDon(kalan === 0 ? () => hepsiTamam() : undefined));
         return;
       }
-      e.durum = 'yanlis';
-      e.ciz('yanlis');
-      e.deger.setColor('#FF8A8A');
+      g.sonBirim = birim;
+      g.durumAyarla('yanlis', birim);
+      yakin.buyuk.durumAyarla('yanlis', birim);
+      // Yanlis birim kivilcim cikarir (hata hikayede sonuc dogurur, §6)
+      kivilcim.explode(12, yakin.buyuk.x + 67 * yakin.buyuk.k, yakin.buyuk.y + 49 * yakin.buyuk.k);
       this.cevap({ dogru: false, ayrinti: `sensor ${s.nicelik}: ${birim}` });
       const ozel = k.ozelYanlis[`${s.nicelik}:${birim}`];
       this.diyalog.soyle(
@@ -115,11 +222,18 @@ export default class Level1Uyanis extends BolumTemel {
       );
     };
 
+    const hepsiTamam = () => {
+      this.diyalog.soyle('ARGE', k.hepsiTamam);
+      this.time.delayedCall(1400, () => newtonSorusu());
+    };
+
     const newtonSorusu = () => {
       const n = k.newton;
-      cipler.forEach((c) => c.setVisible(false));
+      newtonAcik = true;
+      oda.kilitle(true);
+      this.ekle(this.add.rectangle(ALAN.x + ALAN.genislik / 2, ALAN.y + ALAN.yukseklik / 2, ALAN.genislik, ALAN.yukseklik, 0x03050a, 0.62));
       this.ekle(
-        secenekler(this, 160, 400, n.soru, n.secenekler, (s) => {
+        secenekler(this, 170, 300, n.soru, n.secenekler, (s) => {
           this.cevap({ dogru: s.dogru, yanilgi: s.yanilgi, ayrinti: `newton: ${s.metin}` });
           this.diyalog.soyle('ARGE', s.dogru ? n.dogru : n.yanlis);
           this.devam('Keşif 2  ▸', () => this.kesif2());
@@ -136,7 +250,7 @@ export default class Level1Uyanis extends BolumTemel {
     this.cozulenler = [];
 
     const g = this.ekle(this.add.graphics());
-    g.fillStyle(0x04080d, 0.9).fillRoundedRect(40, 160, 500, 180, 10);
+    g.fillStyle(zeminRengi('ekran'), 0.9).fillRoundedRect(40, 160, 500, 180, 10);
     g.lineStyle(2, 0x5fe3e8, 0.5).strokeRoundedRect(40, 160, 500, 180, 10);
     const nicelik = this.yazi(64, 176, '', { fontFamily: MONO, fontSize: '15px', color: '#8A96A6' });
     const birim = this.yazi(290, 238, '', { fontSize: '64px', fontStyle: 'bold', color: '#FFFFFF' }).setOrigin(0.5);
@@ -144,7 +258,7 @@ export default class Level1Uyanis extends BolumTemel {
 
     // Sag: iki kume kendiliginden olusur (adlari henuz verilmez)
     const lg = this.ekle(this.add.graphics());
-    lg.fillStyle(0x04080d, 0.85).fillRoundedRect(570, 160, 350, 300, 10);
+    lg.fillStyle(zeminRengi('ekran'), 0.85).fillRoundedRect(570, 160, 350, 300, 10);
     lg.lineStyle(1, 0x5fe3e8, 0.35).strokeRoundedRect(570, 160, 350, 300, 10).lineBetween(745, 170, 745, 450);
     this.yazi(658, 172, 'BAŞKA BİRİMLERDEN\nOLUŞANLAR', { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8', align: 'center' }).setOrigin(0.5, 0);
     this.yazi(833, 172, 'PARÇALANAMAYANLAR', { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' }).setOrigin(0.5, 0);
@@ -152,6 +266,11 @@ export default class Level1Uyanis extends BolumTemel {
 
     let sira = 0;
     const secim = new Set();
+    // Ipucu ekrandaki birime gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const b = k.birimler[sira];
+      return b ? { anahtar: b.birim, ipuclari: k.birimIpuclari[b.birim] } : null;
+    });
     const parcalar = k.parcalar.map((p, i) => {
       const genis = p === 'Parçalanamaz';
       return this.ekle(
@@ -284,7 +403,7 @@ export default class Level1Uyanis extends BolumTemel {
       for (const y of yuvalar) {
         if (y.kart) continue;
         yg.lineStyle(2, 0x8a96a6, 0.5).strokeCircle(y.x, y.y, 36);
-        yg.fillStyle(0x04080d, 0.7).fillCircle(y.x, y.y, 35);
+        yg.fillStyle(zeminRengi('ekran'), 0.7).fillCircle(y.x, y.y, 35);
       }
     };
     this.yuvaCiz();
@@ -303,7 +422,9 @@ export default class Level1Uyanis extends BolumTemel {
     const birim = this.add.text(-74, 1, n.aciklama ? `${n.birim}  (${n.aciklama})` : n.birim, { fontFamily: YAZI, fontSize: '17px', fontStyle: 'bold', color: '#FFFFFF' });
     const jBirim = this.add.text(0, -6, n.birim, { fontFamily: YAZI, fontSize: '20px', fontStyle: 'bold', color: '#FFFFFF' }).setOrigin(0.5);
     const jAd = this.add.text(0, 15, n.ad, { fontFamily: YAZI, fontSize: '10px', color: '#D8F6FF', align: 'center', wordWrap: { width: 70 } }).setOrigin(0.5, 0.5);
-    kap.add([kart, jeton, ad, birim, jBirim, jAd]);
+    const simge = this.add.graphics();
+    if (canliMi()) simgeCiz(simge, NICELIK_SIMGESI[n.id], 60, 0, 30, 0x9fe9ec, 0.85);
+    kap.add([kart, jeton, ad, birim, jBirim, jAd, simge]);
     kap.n = n;
     kap.ev = [x, y];
     kap.yuva = null;
@@ -318,11 +439,12 @@ export default class Level1Uyanis extends BolumTemel {
       jeton.setVisible(yerde);
       jBirim.setVisible(yerde);
       jAd.setVisible(yerde);
+      simge.setVisible(!yerde);
       if (yerde) {
         jeton.fillStyle(vurgu === 'yanlis' ? 0x2a1214 : 0x0f2230, 1).fillCircle(0, 0, 37);
         jeton.lineStyle(vurgu ? 3 : 2, renk, 1).strokeCircle(0, 0, 37);
       } else {
-        kart.fillStyle(0x0b1426, 0.95).fillRoundedRect(-82, -27, 164, 54, 10);
+        kart.fillStyle(zeminRengi('kart'), 0.95).fillRoundedRect(-82, -27, 164, 54, 10);
         kart.lineStyle(vurgu === 'secili' ? 3 : 2, renk, vurgu ? 1 : 0.55).strokeRoundedRect(-82, -27, 164, 54, 10);
       }
     };

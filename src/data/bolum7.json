@@ -14,11 +14,12 @@
     "baslik": "KEŞİF · GÖVDEDEKİ HAREKETLER",
     "yonerge": "Bir parçaya dokun, İZ'i açıp izle ve üç soruyu yanıtla. Beyaz iz parçanın merkezini, camgöbeği iz üzerindeki bir noktayı gösterir.",
     "parcalar": [
-      { "id": "kargo", "ad": "Raylarda kayan kargo", "cevap": [true, false, false] },
-      { "id": "halka", "ad": "Dönen halka", "cevap": [false, true, false] },
-      { "id": "anten", "ad": "Yaylı bağlantıda titreşen anten", "cevap": [false, false, true] },
+      { "id": "kargo", "ad": "Raylarda kayan kargo", "cevap": [true, false, false], "ipuclari": ["İZ’i aç ve beyaz ize bak: kargonun merkezi bir yerden başka bir yere gidiyor mu?", "Raylarda giden bir tren vagonunu düşün: ilerler; ama kendi ekseni etrafında dönmez, bir noktanın iki yanında gidip de gelmez.", "Kargo: ilerliyor mu → Evet; dönüyor mu → Hayır; gidip geliyor mu → Hayır."] },
+      { "id": "halka", "ad": "Dönen halka", "cevap": [false, true, false], "ipuclari": ["Halkanın merkezi bir yere gidiyor mu, yoksa yerinde mi kalıyor? Camgöbeği işaretli noktaya bak.", "Atlıkarınca gibi: yerinden ayrılmaz ama bir eksen etrafında döner.", "Halka: ilerliyor mu → Hayır; dönüyor mu → Evet; gidip geliyor mu → Hayır."] },
+      { "id": "anten", "ad": "Yaylı bağlantıda titreşen anten", "cevap": [false, false, true], "ipuclari": ["Anten bir yöne gidip orada mı kalıyor, yoksa aynı noktanın iki yanına gidip geri mi geliyor?", "Salıncak ya da yaya asılı bir ağırlık gibi: denge konumunun iki yanında tekrar tekrar gidip gelir, ama yerinden ayrılmaz.", "Anten: ilerliyor mu → Hayır; dönüyor mu → Hayır; gidip geliyor mu → Evet."] },
       {
         "id": "tekerlek", "ad": "Tamir robotunun tekerleği", "cevap": [true, true, false],
+        "ipuclari": ["İZ’i aç: beyaz iz (tekerleğin merkezi) ile camgöbeği iz (işaretli nokta) aynı mı?", "Bisiklet tekerleği hem yolda ilerler hem de kendi ekseni etrafında döner. Kerem bunlardan yalnızca birini gördü.", "Tekerlek: ilerliyor mu → Evet; dönüyor mu → Evet; gidip geliyor mu → Hayır. İki soruya “Evet” demek serbest."],
         "kerem": "Kerem: \"Tekerlek dönüyor, o kadar. Bir cisim aynı anda iki hareket yapamaz ki!\""
       }
     ],
@@ -59,12 +60,12 @@
       { "id": "titresim", "ad": "TİTREŞİM", "modul": "Sönümleyici" }
     ],
     "parcalar": [
-      { "id": "kapak", "ad": "Sürgülü kenetlenme kapağı", "tur": ["oteleme"] },
-      { "id": "panelMotoru", "ad": "Panel yönlendirme motoru", "tur": ["donme"] },
-      { "id": "radyator", "ad": "Gevşek radyatör plakası", "tur": ["titresim"] },
-      { "id": "reaksiyon", "ad": "Reaksiyon tekerleği", "tur": ["donme"] },
-      { "id": "civata", "ad": "Dönerek uzaklaşan cıvata", "tur": ["oteleme", "donme"] },
-      { "id": "yay", "ad": "Yaya asılı alet kutusu", "tur": ["titresim"] }
+      { "id": "kapak", "ad": "Sürgülü kenetlenme kapağı", "tur": ["oteleme"], "ipuclari": ["Kapak raylarında bir yerden başka bir yere kayıyor mu, yoksa yerinde mi dönüyor?", "Bütün noktaları aynı yönde, aynı miktarda yer değiştiren hareket ötelemedir: çekmece gibi.", "Kapak yalnızca öteleme yapıyor: ÖTELEME (ray kilidi) seç."] },
+      { "id": "panelMotoru", "ad": "Panel yönlendirme motoru", "tur": ["donme"], "ipuclari": ["Motorun merkezi yer değiştiriyor mu, yoksa bir eksen etrafında mı dönüyor?", "Yerinde dönen her şey, vantilatör ya da atlıkarınca gibi, dönme hareketi yapar.", "Panel motoru yalnızca dönüyor: DÖNME (döner yatak freni) seç."] },
+      { "id": "radyator", "ad": "Gevşek radyatör plakası", "tur": ["titresim"], "ipuclari": ["Gevşek plaka bir yere gidiyor mu, yoksa aynı yerin iki yanında mı sallanıyor?", "Denge konumunun iki yanında tekrar tekrar gidip gelmek titreşimdir: gitar teli gibi.", "Radyatör plakası titreşiyor: TİTREŞİM (sönümleyici) seç."] },
+      { "id": "reaksiyon", "ad": "Reaksiyon tekerleği", "tur": ["donme"], "ipuclari": ["Reaksiyon tekerleği yerinde mi kalıyor? Merkezi bir yere gidiyor mu?", "Merkezi sabit; kendi ekseni etrafında hızla dönüyor ama ilerlemiyor.", "Reaksiyon tekerleği yalnızca dönüyor: DÖNME (döner yatak freni) seç."] },
+      { "id": "civata", "ad": "Dönerek uzaklaşan cıvata", "tur": ["oteleme", "donme"], "ipuclari": ["Cıvatanın merkezi istasyondan uzaklaşıyor mu? Bir de kendi etrafında dönüyor mu?", "Keşifteki tekerleği hatırla: bir cisim aynı anda iki hareket yapabilir. Durması için her hareketine ayrı modül gerekir.", "Cıvata hem öteleme hem dönme yapıyor: ÖTELEME ve DÖNME’yi birlikte seç."] },
+      { "id": "yay", "ad": "Yaya asılı alet kutusu", "tur": ["titresim"], "ipuclari": ["Alet kutusu yayın ucunda bir yöne gidip kalıyor mu, yoksa gidip geliyor mu?", "Yaya asılı bir cisim denge konumunun iki yanında salınır.", "Alet kutusu titreşiyor: TİTREŞİM (sönümleyici) seç."] }
     ],
     "eksik": "{sayi} parçanın modülü seçilmedi.",
     "hatali": "{liste}: modül tutmadı, parça hâlâ hareket ediyor.",
@@ -86,6 +87,7 @@
           { "metin": "Kuvvetin: türetilmiş bir nicelik (1 kN = 1000 kg·m/s²)", "dogru": true },
           { "metin": "Kütlenin: temel bir nicelik", "dogru": false, "yanilgi": "M_BIRIM_NICELIK" }
         ],
+        "ipuclari": ["kN’deki “k” bin demektir: 1 kN = 1000 N. N hangi niceliğin birimiydi?", "Bölüm 1’de N’yi parçalamıştın: 1 N = 1 kg·m/s². Başka birimlerden oluşan bir birim, temel bir niceliğin mi, türetilmiş bir niceliğin mi birimidir?", "kN, kuvvetin birimidir; kuvvet türetilmiş bir niceliktir."],
         "dogru": "Kuvvet! Bölüm 1'den: türetilmiş nicelik.",
         "yanlis": "kN, kilonewton: kuvvet birimi. Kütle kilogramla ölçülür."
       },
@@ -95,6 +97,7 @@
           { "metin": "Yeter: büyüklük belli", "dogru": false, "yanilgi": "M_YON_ONEMSIZ" },
           { "metin": "Yetmez: kuvvet vektöreldir, yönü de gerekir", "dogru": true }
         ],
+        "ipuclari": ["Kerem “saatte 500 km ile gidiyorum” dediğinde onu bulabilmiş miydin?", "Kuvvet vektöreldir: aynı 6 kN ileri iterse istasyon yükselir, geri iterse alçalır.", "Yetmez: büyüklüğün yanında yön de gerekir."],
         "dogru": "Bölüm 2'den: kuvvet vektöreldir. Yer kontrol yönü de gönderdi: yörünge yönünde, ileri.",
         "yanlis": "Kerem'i 500 km/h ile bulamamıştık! Yön de gerekir. Yer kontrol yönü gönderdi: yörünge yönünde, ileri."
       },
@@ -104,6 +107,7 @@
           { "metin": "Kütle çekimi", "dogru": true },
           { "metin": "Hiçbiri: uzayda yerçekimi yoktur", "dogru": false, "yanilgi": "M_UZAY_YERCEKIMI_YOK" }
         ],
+        "ipuclari": ["Ay neden Dünya’nın çevresinde dönüp duruyor? Aynı kuvvet istasyonu da tutar.", "400 km’de kütle çekimi yerdekinin yaklaşık %90’ı. İstasyon serbest düşüyor ama yanlamasına çok hızlı gittiği için Dünya’yı hep ıskalıyor.", "İstasyonu yörüngede tutan kütle çekimidir."],
         "dogru": "Kütle çekimi. Bölüm 5'ten: istasyon sürekli düşüyor ama Dünya'yı hep ıskalıyor.",
         "yanlis": "Bölüm 5'i hatırla: 400 km'de kütle çekimi yerdekinin yaklaşık %90'ı. İstasyonu yörüngede tutan o."
       },
@@ -113,6 +117,7 @@
           { "metin": "Dönen halkaya göre", "dogru": false, "yanilgi": "M_HAREKET_MUTLAK" },
           { "metin": "İticilerin bağlı olduğu, dönmeyen merkez modüle göre", "dogru": true }
         ],
+        "ipuclari": ["Bölüm 6’daki anteni hatırla: uyarı neden yanlış yöne gitmişti?", "Halka dönüyor; ona göre ölçülen bir açı her an değişir. İticiler ise dönmeyen merkez modüle bağlı.", "Açılar iticilerin bağlı olduğu, dönmeyen merkez modüle göre ayarlanmalı."],
         "dogru": "Bölüm 6'nın dersi: iticiler merkez modülde, açılar da ona göre.",
         "yanlis": "Fırtına uyarısındaki hatayı tekrarlamayalım! İticiler dönmeyen merkez modülde; açılar ona göre."
       }
@@ -123,6 +128,23 @@
     "sapma": "Bileşkenin dikey bileşeni sıfır değil: istasyon yörünge düzleminden sapar. Dikey kuvvetleri dengele (Bölüm 3).",
     "fazla": "Bileşke 6 kN'den büyük: istasyon gereğinden yükseğe çıkar. Ana iticiyi azalt.",
     "az": "Bileşke 6 kN'den küçük: yörünge yeterince yükselmez.",
+    "iticiIpuclari": {
+      "sapma": [
+        "Mavi bileşke ok tam yatay mı, yoksa yukarı ya da aşağı eğik mi?",
+        "Hasarlı itici 2 kN yukarı da itiyor. Dikey kuvvetlerin toplamı sıfır olsun diye dikey itici aynı büyüklükte ve zıt yönde itmeli (Bölüm 3).",
+        "Dikey iticiyi 2 kN aşağı (−2) ayarla."
+      ],
+      "fazla": [
+        "İleri yöndeki kuvvetleri topla: hasarlı iticinin ileri bileşeni + ana itici. 6 kN’yi geçiyor mu?",
+        "Hasarlı itici zaten 2 kN ileri itiyor. Ana itici yalnızca eksik kalanı tamamlamalı.",
+        "Ana itici = 6 − 2 = 4 kN ileri."
+      ],
+      "az": [
+        "İleri yöndeki kuvvetlerin toplamı 6 kN’ye ulaşıyor mu?",
+        "Hasarlı itici 2 kN ileri itiyor; geri kalanı ana iticiden gelmeli. Ana itici geriye bakıyorsa toplamı azaltır.",
+        "Ana itici = 6 − 2 = 4 kN ileri."
+      ]
+    },
     "basari": "Bileşke tam 6 kN ileri. Ateşleme başarılı!",
     "ipuclari": [
       "Hasarlı itici zaten 2 kN ileri ve 2 kN yukarı itiyor. Gerisini sen tamamlamalısın.",

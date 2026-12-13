@@ -1,4 +1,5 @@
-import { ayarlar } from '../config/settings.js';
+import { ayarlar, muzikTarzi } from '../config/settings.js';
+import { MuzikCalici, TEMALAR } from './Muzik.js';
 
 // Kodla uretilen ses (CLAUDE.md §10.8): WebAudio ile ortam muzigi ve fiziksel efektler. Ses dosyasi yok,
 // cevrim disi calisir. Uzayda ses yayilmaz (§10.7): dis sahnelerde itici/patlama sesi yerine govdeden gelen
@@ -7,6 +8,7 @@ import { ayarlar } from '../config/settings.js';
 let ctx = null;
 let ana = null;
 let muzikKazanc = null;
+let muzikYolu = null;
 let efektKazanc = null;
 let gurultuTamponu = null;
 
@@ -21,6 +23,15 @@ function baglam() {
   efektKazanc = ctx.createGain();
   muzikKazanc.connect(ana);
   efektKazanc.connect(ana);
+  // Hareketli temalar davul icerir: tepeler kirpilmasin diye muzik bir sikistiricidan gecer
+  muzikYolu = ctx.createDynamicsCompressor();
+  muzikYolu.threshold.value = -18;
+  muzikYolu.ratio.value = 4;
+  muzikYolu.connect(muzikKazanc);
+  // resume() hemen tamamlanmaz: baglam gercekten calismaya basladiginda bekleyen muzik baslar
+  ctx.addEventListener('statechange', () => {
+    if (ctx.state === 'running' && !muzik && bekleyenMuzik) muzikBaslat(bekleyenMuzik.tema, bekleyenMuzik.guc);
+  });
   sesSeviyesiUygula();
   return ctx;
 }
@@ -38,7 +49,7 @@ export function sesKilidiAc() {
   const ac = () => {
     const c = baglam();
     if (c && c.state === 'suspended') c.resume();
-    if (bekleyenMuzik !== undefined) muzikBaslat(bekleyenMuzik);
+    if (bekleyenMuzik) muzikBaslat(bekleyenMuzik.tema, bekleyenMuzik.guc);
   };
   document.addEventListener('pointerdown', ac, { once: true });
   document.addEventListener('keydown', ac, { once: true });
@@ -55,7 +66,7 @@ export function muzikKis(durum) {
 export function sesSeviyesiUygula() {
   if (!ctx) return;
   const t = ctx.currentTime;
-  muzikKazanc.gain.setTargetAtTime(ayarlar.muzik === false ? 0 : kisik ? 0.1 : 0.32, t, 0.3);
+  muzikKazanc.gain.setTargetAtTime(muzikTarzi() === 'kapali' ? 0 : kisik ? 0.1 : 0.32, t, 0.3);
   efektKazanc.gain.setTargetAtTime(ayarlar.efekt === false ? 0 : 0.7, t, 0.05);
 }
 
@@ -147,19 +158,39 @@ export function efekt(ad, secenek) {
   EFEKTLER[ad](ctx.currentTime + 0.01, secenek);
 }
 
-// ---------------- Ortam muzigi ----------------
-// guc (0-7) katmanlari belirler (CLAUDE.md §10.3): dusuk gucte karanlik dron ve hizlanan nabiz (geri sayim
-// yaklasiyor), guc arttikca akor isinir; 7'de nabiz durur, yavas bir tema motifi calar
-const KOK = 55; // A1
+// ---------------- Muzik ----------------
+// Her ekranin kendi temasi var (data/muzik.json, systems/Muzik.js): menu ve final ana tema, harita, 7 bolum.
+// Ara sahneler ve "Sakin" muzik ayari ortam muzigini calar. tema: 'ortam' | 'menu' | 'harita' | 'bolum1'… 'bolum7'
 let muzik = null;
-let bekleyenMuzik;
+let bekleyenMuzik = null;
 
-export function muzikBaslat(guc) {
-  bekleyenMuzik = guc;
+export function muzikBaslat(tema = 'ortam', guc = null) {
+  bekleyenMuzik = { tema, guc };
   baglam();
   if (!hazir()) return;
-  if (muzik && muzik.guc === guc) return;
-  muzikDurdur();
+  const tarz = muzikTarzi();
+  // Kapaliyken zamanlayici bosuna calismasin; ayar acilinca muzikYenile istenen temayi baslatir
+  if (tarz === 'kapali') return durdurIc();
+  const calinan = tarz === 'hareketli' && TEMALAR[tema] ? tema : 'ortam';
+  const g = guc === null || guc === undefined ? 3 : guc;
+  if (muzik && muzik.tema === calinan && muzik.guc === g) return;
+  durdurIc();
+  muzik = calinan === 'ortam' ? ortamBaslat(g) : { tema: calinan, guc: g, calici: new MuzikCalici(ctx, muzikYolu, gurultu, calinan, g) };
+  muzik.tema = calinan;
+  muzik.guc = g;
+}
+
+// Ayarlarda muzik tarzi degisince calan tema yeni tarzla yeniden baslar
+export function muzikYenile() {
+  if (!bekleyenMuzik) return;
+  durdurIc();
+  muzikBaslat(bekleyenMuzik.tema, bekleyenMuzik.guc);
+}
+
+// Ortam muzigi: guc (0-7) katmanlari belirler (CLAUDE.md §10.3): dusuk gucte karanlik dron ve hizlanan nabiz
+// (geri sayim yaklasiyor), guc arttikca akor isinir; 7'de nabiz durur, yavas bir tema motifi calar
+const KOK = 55; // A1
+function ortamBaslat(g) {
   const t = ctx.currentTime;
   const kat = ctx.createGain();
   kat.gain.setValueAtTime(0.0001, t);
@@ -167,7 +198,7 @@ export function muzikBaslat(guc) {
   kat.connect(muzikKazanc);
   const filtre = ctx.createBiquadFilter();
   filtre.type = 'lowpass';
-  filtre.frequency.value = 300 + (guc || 0) * 90;
+  filtre.frequency.value = 300 + g * 90;
   filtre.connect(kat);
   // Filtre kesimini yavasca dalgalandiran LFO
   const lfo = ctx.createOscillator();
@@ -176,7 +207,6 @@ export function muzikBaslat(guc) {
   lfoG.gain.value = 120;
   lfo.connect(lfoG).connect(filtre.frequency);
   const kaynaklar = [lfo];
-  const g = guc === null || guc === undefined ? 3 : guc;
   // Dron: kok + bese; guc arttikca uclu (karanliktan aydinliga: minor -> major)
   const araliklar = [1, 1.5, 2];
   if (g >= 3) araliklar.push(g >= 7 ? 2.5 : 2.4);
@@ -194,14 +224,14 @@ export function muzikBaslat(guc) {
     }
   });
   kaynaklar.forEach((o) => o.start(t));
-  muzik = { guc, kat, kaynaklar, zamanlayici: null };
 
   // Nabiz: geri sayim yaklastikca hizlanir; istasyon guvendeyken (7) yerini tema motifine birakir
   let sonraki = t + 1;
   const TEMA = [440, 554, 659, 554, 494, 440];
   let adim = 0;
-  muzik.zamanlayici = setInterval(() => {
+  const zamanlayici = setInterval(() => {
     if (!hazir()) return;
+    if (sonraki < ctx.currentTime - 0.1) sonraki = ctx.currentTime + 0.05;
     while (sonraki < ctx.currentTime + 0.3) {
       if (g >= 7) {
         ton(TEMA[adim % TEMA.length], sonraki, { tip: 'sine', tepe: 0.05, giris: 0.08, sonum: 1.6, hedef: kat });
@@ -214,17 +244,28 @@ export function muzikBaslat(guc) {
       adim += 1;
     }
   }, 100);
+  return {
+    durdur: () => {
+      clearInterval(zamanlayici);
+      const s = ctx.currentTime;
+      kat.gain.cancelScheduledValues(s);
+      kat.gain.setValueAtTime(Math.max(kat.gain.value, 0.0001), s);
+      kat.gain.exponentialRampToValueAtTime(0.0001, s + 1.2);
+      kaynaklar.forEach((o) => o.stop(s + 1.3));
+    }
+  };
 }
 
+// Muzigi tamamen durdurur (ogretmen panosu): ses baglami yeniden acilinca da baslamaz
 export function muzikDurdur() {
+  bekleyenMuzik = null;
+  durdurIc();
+}
+
+function durdurIc() {
   if (!muzik || !ctx) return;
-  const { kat, kaynaklar, zamanlayici } = muzik;
-  clearInterval(zamanlayici);
-  const t = ctx.currentTime;
-  kat.gain.cancelScheduledValues(t);
-  kat.gain.setValueAtTime(Math.max(kat.gain.value, 0.0001), t);
-  kat.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-  kaynaklar.forEach((o) => o.stop(t + 1.3));
+  if (muzik.calici) muzik.calici.durdur();
+  else muzik.durdur();
   muzik = null;
 }
 
@@ -243,4 +284,4 @@ export function seslendirmeDurdur() {
 }
 
 // Hata ayiklama ve otomatik test icin durum
-export const sesDurumu = () => ({ baglam: ctx ? ctx.state : 'yok', muzik: muzik ? muzik.guc : 'yok' });
+export const sesDurumu = () => ({ baglam: ctx ? ctx.state : 'yok', muzik: muzik ? `${muzik.tema}/${muzik.guc}` : 'yok' });

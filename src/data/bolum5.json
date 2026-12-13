@@ -70,6 +70,33 @@
       "dogru": "Evet! İstasyon sürekli Dünya'ya düşüyor ama yanlamasına çok hızlı gittiği için Dünya'yı hep ıskalıyor. Kendimizi ağırlıksız hissetmemizin nedeni bu: serbest düşmedeyiz.",
       "yanlis": "Öyle olsaydı istasyon dümdüz uzaya giderdi! 400 km yükseklikte kütle çekimi yerdekinin yaklaşık %90'ı. İstasyon sürekli Dünya'ya düşüyor ama yanlamasına çok hızlı gittiği için Dünya'yı hep ıskalıyor."
     },
+    "alarmIpuclari": {
+      "yorunge": [
+        "Yörüngede istasyonu Dünya’ya doğru çeken ne? Dünya ile istasyon arasında elektrik yükü mü var, yoksa ikisinin de kütlesi mi?",
+        "Ay’ı Dünya’nın, Dünya’yı Güneş’in çevresinde tutan kuvvet budur. İrtifanın yavaşça düşmesi seyrek atmosferdeki sürtünmeden olur; ama sürtünme temel bir kuvvet değildir.",
+        "Yörünge alarmı için Kütle çekimi kartına dokun."
+      ],
+      "isik": [
+        "Kutup ışıklarında hareket eden şey ne: yüklü parçacıklar mı, yüksüz büyük kütleler mi?",
+        "Güneş’ten gelen yüklü parçacıklar Dünya’nın manyetik alanında yön değiştirir ve atmosferdeki atomlara çarpıp onlara ışık saçtırır. Yük, mıknatıs ve ışık aynı kuvvetin konusudur.",
+        "Kutup ışığı alarmı için Elektromanyetik kartına dokun."
+      ],
+      "fisyon": [
+        "Çekirdekteki protonların hepsi artı yüklü. Artı yükler birbirini iter mi, çeker mi? O hâlde onları bir arada tutan ne?",
+        "Protonlar birbirini elektrikle itiyor ama çekirdek dağılmıyor. Demek ki çekirdeğin içinde elektromanyetik kuvvetten daha güçlü bir kuvvet var; bu kuvvet yalnızca çekirdek boyutunda etkili.",
+        "Fisyon alarmı için Güçlü nükleer kartına dokun."
+      ],
+      "bozunma": [
+        "Bu alarmda bir şey bir arada mı tutuluyor, yoksa bir parçacık başka bir parçacığa mı dönüşüyor?",
+        "Beta bozunmasında çekirdekteki bir nötron protona dönüşür ve bir elektron fırlar. Parçacığın türünü değiştiren, çekirdek içinde etkili iki kuvvetten zayıf olanıdır.",
+        "Bozunma alarmı için Zayıf nükleer kartına dokun."
+      ]
+    },
+    "keremIpuclari": [
+      "İstasyon 400 km yükseklikte. Dünya’nın yarıçapı yaklaşık 6400 km. 400 km, Dünya’nın büyüklüğüne göre uzak mı, yakın mı?",
+      "Kütle çekiminin menzili sonsuzdur: uzaklaştıkça zayıflar ama hiç bitmez. Astronotlar ağırlıksız hissediyor, çünkü istasyonla birlikte serbest düşüyorlar.",
+      "Kerem haksız. İstasyon yörüngede dönüyorsa onu Dünya’ya doğru çeken bir kuvvet var demektir: kütle çekimi. 400 km’de yerdekinin yaklaşık %90’ı kadardır."
+    ],
     "ipuclari": [
       "Bu olayda etkileşen şeyler ne: kütleli cisimler mi, yüklü parçacıklar mı, çekirdeğin içi mi?",
       "Gezegenler ve uydular kütle çekimiyle, yüklü parçacıklar ve ışık elektromanyetik kuvvetle, çekirdeğin bir arada durması güçlü nükleer kuvvetle, parçacık dönüşümü zayıf nükleer kuvvetle ilgili.",
@@ -95,7 +122,12 @@
       ],
       "dogru": "Güçlü nükleer kuvvet en güçlüsü. Kütle çekimi ise en zayıfı: güçlü nükleer kuvvetin yaklaşık 10³⁸'de biri!",
       "yanlis": "Kütle çekimi en ZAYIFI çıktı: güçlü nükleer kuvvetin yaklaşık 10³⁸'de biri! Gezegen ölçeğinde baskın olması, kütlelerin çok büyük ve gezegenlerin yüksüz olmasından.",
-      "not": "Göreli şiddetler yaklaşıktır; güçlü nükleer kuvvet 1 kabul edilmiştir."
+      "not": "Göreli şiddetler yaklaşıktır; güçlü nükleer kuvvet 1 kabul edilmiştir.",
+      "ipuclari": [
+        "Çekirdeğin içinde iki proton birbirini elektrikle itiyor. Çekirdek yine de dağılmıyorsa, onları tutan kuvvet bu itmeden güçlü mü zayıf mı olmalı?",
+        "Kütle çekimi gezegen ölçeğinde baskındır, çünkü gezegenlerin kütlesi çok büyüktür ve yüksüzdürler. İki protonun kütlesi ise çok küçük: aralarındaki kütle çekimi neredeyse hiç hissedilmez.",
+        "En güçlü kuvvet, çekirdeği bir arada tutan güçlü nükleer kuvvettir. Kütle çekimi dördünün en zayıfıdır."
+      ]
     },
     "ipuclari": [
       "Her uzaklıkta hangi çubuklar dolu kalıyor?",
@@ -138,6 +170,40 @@
     "siddetYanlis": "Panoya bak: {A} {sa}. sırada, {B} {sb}. sırada. Hangisi daha güçlü?",
     "menzilYanlis": "Menzillere bak: {A} için {ma}, {B} için {mb}.",
     "basari": "Doğru karşılaştırma! Reaktör kararlı.",
+    "kuvvetIpuclari": {
+      "guclu": [
+        "Keşif 2’de güçlü nükleer kuvvetin çubuğu hangi uzaklıkta boşaldı? 1 m’de hâlâ etkili miydi?",
+        "Güçlü nükleer kuvvet yalnızca çekirdeğin içinde (≈10⁻¹⁵ m) etkilidir; orada da dört kuvvetin en güçlüsüdür.",
+        "Güçlü nükleer: KISA MENZİL sütunu, 1. satır (en güçlü)."
+      ],
+      "em": [
+        "Keşif 2’de elektromanyetik kuvvetin çubuğu Dünya boyutunda (10⁷ m) hâlâ dolu muydu?",
+        "Elektromanyetik kuvvetin menzili sonsuzdur. Şiddette güçlü nükleerden sonra gelir (≈10⁻²).",
+        "Elektromanyetik: SONSUZ MENZİL sütunu, 2. satır."
+      ],
+      "zayif": [
+        "Keşif 2’de zayıf nükleer kuvvet çekirdeğin dışında etkili miydi?",
+        "Zayıf nükleer kuvvetin menzili çekirdekten de kısadır (≈10⁻¹⁸ m). Şiddeti elektromanyetikten zayıf, kütle çekiminden güçlüdür (≈10⁻⁶).",
+        "Zayıf nükleer: KISA MENZİL sütunu, 3. satır."
+      ],
+      "kutle": [
+        "Şiddet ölçümünde en kısa çubuk hangi kuvvetindi? Menzil ölçümünde ise her uzaklıkta etkili miydi?",
+        "Kütle çekiminin menzili sonsuzdur ama dört kuvvetin en zayıfıdır (≈10⁻³⁸). Gezegenleri tutabilmesi, kütlelerin çok büyük olmasındandır.",
+        "Kütle çekimi: SONSUZ MENZİL sütunu, 4. satır (en zayıf)."
+      ]
+    },
+    "karsilastirmaIpuclari": {
+      "siddet": [
+        "Panoda iki kuvvetin satırlarına bak: üstteki satırdaki kuvvet daha güçlüdür.",
+        "Satır numarası küçük olan daha güçlüdür. Cümledeki ilk kuvvetin satırı ikincisininkinden küçükse “daha güçlüdür”, büyükse “daha zayıftır”.",
+        "Üçüncü kutuya dokunarak “daha güçlüdür” ile “daha zayıftır” arasında geçiş yap; panodaki sıraya uydur."
+      ],
+      "menzil": [
+        "Panoda iki kuvvetin sütunlarına bak: hangisi KISA MENZİL sütununda, hangisi SONSUZ MENZİL sütununda?",
+        "İkisi de sonsuz sütunundaysa menzilleri aynıdır. Biri kısa, öbürü sonsuzsa kısa olanın menzili daha kısadır. İkisi de kısaysa: zayıf nükleerin menzili (≈10⁻¹⁸ m) güçlü nükleerinkinden (≈10⁻¹⁵ m) kısadır.",
+        "Alttaki uzun kutuya dokunarak menzil seçeneğini değiştir: “daha kısadır”, “daha uzundur” ya da “aynıdır”."
+      ]
+    },
     "ipuclari": [
       "Sütun menzili, satır şiddeti gösteriyor. Keşif 2'deki çubukları hatırla.",
       "Kısa menzilliler: güçlü ve zayıf nükleer. Şiddet sırası: güçlü nükleer, elektromanyetik, zayıf nükleer, kütle çekimi.",

@@ -29,9 +29,9 @@
     "bulundu": "Bulduk! 500 km/h tek başına yetmedi. 500 km/h ve kuzeydoğu birlikte yetti. Sürate yön eklenince ona hız deniyor.",
     "iska": "Burada yok. Turuncu okun gösterdiği yönde, 250 km uzakta olmalı.",
     "ipuclari": [
-      "Kerem 250 km uzakta. Ama 250 km uzaktaki her nokta aynı uzaklıkta değil mi?",
-      "\"Beni 5 km ötede bul\" desem, nereye giderdin? Bir yön olmadan bilemezsin.",
-      "Kesikli çemberin, turuncu okla kesiştiği noktaya dokun."
+      "Kerem bize iki bilgi verdi: saatte 500 km gidiyor ve 30 dakikadır yolda. Bu iki bilgi \"ne kadar uzakta\" sorusunu yanıtlar. Peki \"nerede\" sorusunu da yanıtlar mı?",
+      "Okul bahçesinde arkadaşın \"Beni 5 m ötede bul\" dese, hangi yöne yürürdün? 5 m uzaktaki bütün noktalar bir çember oluşturur; çemberin her noktası aynı uzaklıktadır.",
+      "Önce tahmin kartlarından yön bilgisinin eksik olduğunu söyleyeni seç. Yön geldikten sonra kesikli çemberin turuncu okla kesiştiği noktaya dokun."
     ]
   },
   "kesif2": {
@@ -44,7 +44,12 @@
           { "metin": "Değişir", "dogru": true },
           { "metin": "Değişmez", "dogru": false, "yanilgi": "M_YON_ONEMSIZ" }
         ],
-        "sonuc": "Kuzeye 400 N ile güneye 400 N bambaşka: kapsül ters yönlere gitti."
+        "sonuc": "Kuzeye 400 N ile güneye 400 N bambaşka: kapsül ters yönlere gitti.",
+        "ipuclari": [
+          "Kapsülü kuzeye itersen hangi yöne gider? Güneye itersen?",
+          "İki kapsüle de aynı 400 N uygulanıyor ama ters yönlerde. Bir alışveriş arabasını ileri itmekle geri itmek aynı sonucu verir mi?",
+          "Kuvvette yön sonucu değiştirir: \"Değişir\" kartını seç."
+        ]
       },
       {
         "ad": "Kütle", "deger": "7200 kg", "tur": "skaler", "canlandirma": "yok",
@@ -52,7 +57,12 @@
           { "metin": "Değişir", "dogru": false, "yanilgi": "M_KUTLE_YONLU" },
           { "metin": "Değişmez", "dogru": true }
         ],
-        "sonuc": "\"Kuzeye 7200 kg\" mı? İki kapsül tıpatıp aynı. Kütleye yön eklemek bir şey anlatmıyor."
+        "sonuc": "\"Kuzeye 7200 kg\" mı? İki kapsül tıpatıp aynı. Kütleye yön eklemek bir şey anlatmıyor.",
+        "ipuclari": [
+          "Bir kapsülün kütlesini teraziyle ölçerken teraziyi kuzeye ya da güneye çevirmek sonucu değiştirir mi?",
+          "\"Kuzeye 7200 kg\" ile \"güneye 7200 kg\" arasında bir fark düşünebiliyor musun? İki kapsül tıpatıp aynı.",
+          "Kütlede yön bir şey değiştirmez: \"Değişmez\" kartını seç."
+        ]
       },
       {
         "ad": "Yer değiştirme", "deger": "3 km", "tur": "vektorel", "canlandirma": "git",
@@ -60,7 +70,12 @@
           { "metin": "Değişir", "dogru": true },
           { "metin": "Değişmez", "dogru": false, "yanilgi": "M_YON_ONEMSIZ" }
         ],
-        "sonuc": "Kuzeye 3 km ile güneye 3 km: kapsüller 6 km arayla bambaşka yerlerde."
+        "sonuc": "Kuzeye 3 km ile güneye 3 km: kapsüller 6 km arayla bambaşka yerlerde.",
+        "ipuclari": [
+          "Kuzeye 3 km giden kapsül ile güneye 3 km giden kapsül aynı yere mi varır?",
+          "İkisi de 3 km gidiyor ama biri başlangıç noktasının kuzeyinde, öteki güneyinde duruyor. Aralarında kaç km olur?",
+          "Yer değiştirmede yön sonucu değiştirir: \"Değişir\" kartını seç."
+        ]
       },
       {
         "ad": "Sıcaklık", "deger": "293 K", "tur": "skaler", "canlandirma": "yok",
@@ -68,14 +83,19 @@
           { "metin": "Değişir", "dogru": false, "yanilgi": "M_SKALER_YONLU" },
           { "metin": "Değişmez", "dogru": true }
         ],
-        "sonuc": "\"Güneye doğru 293 K\" mı? Kabin aynı sıcaklıkta. Sıcaklığın yönü yok."
+        "sonuc": "\"Güneye doğru 293 K\" mı? Kabin aynı sıcaklıkta. Sıcaklığın yönü yok.",
+        "ipuclari": [
+          "Termometre bir ok mu gösterir, yoksa yalnızca bir sayı mı?",
+          "\"Güneye doğru 293 K\" dersen kabin daha sıcak ya da daha soğuk olur mu? Sıcaklığı anlatmak için sayı ve birim yetiyor mu?",
+          "Sıcaklıkta yön bir şey değiştirmez: \"Değişmez\" kartını seç."
+        ]
       }
     ],
     "kapanis": "İki tür ölçüm var: bazılarına yön eklemek sonucu değiştiriyor, bazılarında yön anlamsız.",
     "ipuclari": [
       "Yön değiştiğinde kapsülde bir şey değişti mi? İki taraftaki kapsüllere bak.",
       "Bir kapsülü kuzeye itmekle güneye itmek aynı mı? Peki bir kapsülün kütlesini kuzeye tartmak mümkün mü?",
-      "Kuvvet ve yer değiştirmede yön sonucu değiştirir; kütle ve sıcaklıkta değiştirmez."
+      "Kendine sor: bu ölçüme \"kuzeye\" ya da \"güneye\" eklemek bir anlam taşıyor mu?"
     ]
   },
   "genelleme": {
@@ -93,9 +113,9 @@
     "serbestEksik": "Kuralında \"skaler\", \"vektörel\" ve \"yön\" sözcükleri geçsin. Hangi ölçümlerde yön sonucu değiştirdi?",
     "kabulMesaji": "\"{kural2}\" Anladım! Navigasyon bu kuralla yön hesaplayacak.",
     "ipuclari": [
-      "Tabloda yön sonucu değiştiren ölçümler hangileriydi?",
-      "Kuvvet ve yer değiştirmede yön önemliydi; kütle ve sıcaklıkta değildi.",
-      "Cümleye \"Yalnızca büyüklükle\" ile başla."
+      "Tabloya bak: yön sonucu değiştiren ölçümler hangileriydi, değiştirmeyenler hangileri? Kuralın bu iki grubu anlatmalı.",
+      "Kütle ve sıcaklık bir sayı ve birimle tam anlatılıyordu (7200 kg, 293 K): bunlar skalerdir. Kuvvet ve yer değiştirmede sayı ve birimin yanında yön de gerekiyordu (400 N kuzeye): bunlar vektöreldir.",
+      "Cümleye \"Yalnızca büyüklükle\" ile başla, ardından \"tam anlatılan niceliklere skaler,\" parçasını ekle. Sonra vektörel nicelikleri anlatan iki parçayı koy."
     ]
   },
   "gorev": {
@@ -122,9 +142,61 @@
     "keremEksik": "Sana \"beni 5 km ötede bul\" desem, nereye giderdin? Cevabında yönden söz et.",
     "keremKabul": "Haa, anladım! Sürate yön eklenince hız oluyor. Bu yüzden beni bulamıyordunuz!",
     "ipuclari": [
-      "Bu niceliğe \"kuzeye doğru\" eklesen anlamı değişir mi?",
+      "Bir nicelik kartına dokun; sana o nicelik için yardım edeyim. Her nicelik için kendine sor: buna \"kuzeye doğru\" eklesem anlamı değişir mi?",
       "Keşif 2'de kuvvet ve yer değiştirme yönlüydü; kütle ve sıcaklık yönsüzdü. Sürat ile hız arasındaki fark da yöndü.",
-      "Yönlü olanlar: hız, kuvvet, yer değiştirme, ağırlık, ivme."
-    ]
+      "10 niceliğin 5'i yönlü, 5'i yönsüz. Rota sapınca kırmızı noktada adı yazan niceliğin etiketini değiştir."
+    ],
+    "nicelikIpuclari": {
+      "Kütle": [
+        "7200 kg'lık kapsülü kuzeye ya da güneye çevirsen kütlesi değişir mi?",
+        "Keşif 2'de \"kuzeye 7200 kg\" bir şey anlatmıyordu: iki kapsül tıpatıp aynıydı.",
+        "Kütle yönsüzdür: kartı YÖNSÜZ (skaler) yap."
+      ],
+      "Hız": [
+        "Kerem'i bulmak için yalnızca \"saatte 500 km\" yetmiş miydi? Ne eklenince bulabildin?",
+        "Sürate yön eklenince hız oluyordu: \"saatte 500 km, kuzeydoğuya\". Yön, hızın bir parçasıdır.",
+        "Hız yönlüdür: kartı YÖNLÜ (vektörel) yap."
+      ],
+      "Sıcaklık": [
+        "\"Güneye doğru 293 K\" dersen kabin daha sıcak ya da soğuk olur mu?",
+        "Termometre yalnızca bir sayı ve birim gösterir, ok göstermez. Keşif 2'de iki kabin aynı sıcaklıktaydı.",
+        "Sıcaklık yönsüzdür: kartı YÖNSÜZ (skaler) yap."
+      ],
+      "Kuvvet": [
+        "Bir kapsülü kuzeye itmekle güneye itmek aynı sonucu verir mi?",
+        "Keşif 2'de aynı 400 N, kapsülleri ters yönlere götürmüştü.",
+        "Kuvvet yönlüdür: kartı YÖNLÜ (vektörel) yap."
+      ],
+      "Sürat": [
+        "Kerem \"saatte 500 km\" dediğinde yönünü de söylemiş miydi? Bu bilgiyle onu bulabilmiş miydin?",
+        "Sürat yalnızca ne kadar hızlı gidildiğini söyler. Arabadaki \"hız göstergesi\" aslında sürati gösterir: bir sayı, ok yok.",
+        "Sürat yönsüzdür: kartı YÖNSÜZ (skaler) yap. Hızla karıştırma: hız, sürat ile yönün birlikte verilmesidir."
+      ],
+      "Yer değiştirme": [
+        "Kuzeye 3 km ile güneye 3 km giden kapsüller aynı yere mi varır?",
+        "Keşif 2'de iki kapsül 6 km arayla bambaşka yerlere varmıştı: yer değiştirmede yön sonucu değiştirir.",
+        "Yer değiştirme yönlüdür: kartı YÖNLÜ (vektörel) yap."
+      ],
+      "Enerji": [
+        "Pildeki enerjinin bir yönü olabilir mi? \"Kuzeye 3 600 000 J\" bir şey anlatır mı?",
+        "Enerji de kütle ve sıcaklık gibi yalnızca bir sayı ve birimle tam anlatılır.",
+        "Enerji yönsüzdür: kartı YÖNSÜZ (skaler) yap."
+      ],
+      "Ağırlık": [
+        "Elindeki kalemi bıraktığında hangi yöne düşer? Başka bir yöne düştüğü olur mu?",
+        "Ağırlık, Dünya'nın bir cisme uyguladığı çekim kuvvetidir ve hep Dünya'nın merkezine doğrudur. Ağırlık bir kuvvettir; kuvvetin de yönü vardı. Kütleyle karıştırma: kütle yönsüzdü.",
+        "Ağırlık yönlüdür: kartı YÖNLÜ (vektörel) yap."
+      ],
+      "Alınan yol": [
+        "Bir koşucu pistte 400 m koştuğunu söylediğinde, bu sayı hangi yöne koştuğunu da söyler mi?",
+        "Alınan yol, gidilen rotanın toplam uzunluğudur; araçtaki kilometre sayacı gibi yalnızca bir sayıdır. Yer değiştirmeyle karıştırma.",
+        "Alınan yol yönsüzdür: kartı YÖNSÜZ (skaler) yap."
+      ],
+      "İvme": [
+        "Bir kapsül hızlanırken de yavaşlarken de ivmesi vardır. Hızlanmayı yavaşlamadan ne ayırır?",
+        "İvme, hızın değişimidir. Hız yönlü olduğu için ivmenin de yönü vardır: fren yapan bir aracın ivmesi gidişine ters yöndedir.",
+        "İvme yönlüdür: kartı YÖNLÜ (vektörel) yap."
+      ]
+    }
   }
 }

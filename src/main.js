@@ -16,7 +16,7 @@ import Level7SonOnarim from './scenes/levels/Level7SonOnarim.js';
 import Level4Kenetlenme from './scenes/levels/Level4Kenetlenme.js';
 import TeacherScene from './scenes/TeacherScene.js';
 import { renkKorluguSuzgeci } from './config/renkKorlugu.js';
-import { sesKilidiAc } from './systems/Ses.js';
+import { sesKilidiAc, sesDurumu } from './systems/Ses.js';
 import { sesleriYukle } from './systems/SesliOkuma.js';
 import { ekranUyumuKur } from './systems/EkranUyumu.js';
 
@@ -51,4 +51,8 @@ sesleriYukle();
 renkKorluguSuzgeci(new URLSearchParams(location.search).get('renkKorlugu'), document.getElementById('oyun'));
 
 // Yalnizca gelistirme sunucusunda: otomatik testler nesnelere yaziyla erisebilsin (yayin surumune girmez)
-if (import.meta.env.DEV) window.oyun = oyun;
+// Gelistirme ve otomatik test: oyun nesnesi ve muzik/ses durumu (yayin surumune girmez)
+if (import.meta.env.DEV) {
+  window.oyun = oyun;
+  window.sesDurumu = sesDurumu;
+}

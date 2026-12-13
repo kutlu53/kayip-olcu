@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import bolumler from '../../data/levels.json';
 import { yildizDokusu } from '../../art/Starfield.js';
+import { canliZeminDokusu } from '../../art/CanliZemin.js';
+import { canliMi } from '../../config/colors.js';
 import { ustCubuk, UST_YUKSEKLIK } from '../../ui/UstCubuk.js';
 import { diyalogPaneli } from '../../ui/DiyalogPaneli.js';
 import { defterSimgesi } from '../../ui/Defter.js';
@@ -14,6 +16,7 @@ import { Diyalog } from '../../systems/DialogueSystem.js';
 import { ayarlar } from '../../config/settings.js';
 import { efekt, muzikBaslat } from '../../systems/Ses.js';
 import { durdur as okumaDurdur } from '../../systems/SesliOkuma.js';
+import { karaokeOku, okuDugmesi } from '../../ui/Karaoke.js';
 
 // Butun bolumlerin ortak iskeleti (CLAUDE.md §6 ekran duzeni ve §9 telemetri):
 // ust cubuk, sag panel (ARGE + Elif + ipucu), defter simgesi, adim basligi, adim nesnelerinin temizligi
@@ -36,8 +39,13 @@ export default class BolumTemel extends Phaser.Scene {
     this.guncelleyiciler = [];
     this.bitiyor = false;
 
-    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' }));
+    // Canli gorunum: bolumun kendi renginde zemin; sahne cizimi daha belirgin (uygulama geri bildirimi)
+    const canli = canliMi();
+    if (canli) this.add.image(640, 360, canliZeminDokusu(this, `bolum${this.bolumNo}`));
+    this.add.image(640, 360, yildizDokusu(this, { katman: 'uzak' })).setAlpha(canli ? 0.6 : 1);
+    const ilk = this.children.list.length;
     this.arkaPlan();
+    if (canli) this.children.list.slice(ilk).forEach((n) => n.setAlpha && n.setAlpha(Math.min(0.75, n.alpha * 2.4)));
     const cubuk = ustCubuk(this, { menuye: () => this.haritayaDonSor(), menuEtiketi: 'Harita' });
     cubuk.guncelle(this.oyuncu);
     this.panel = diyalogPaneli(this, { argeDurum: guc(this.oyuncu) });
@@ -46,8 +54,14 @@ export default class BolumTemel extends Phaser.Scene {
     defterSimgesi(this, 64, 640, () => this.oyuncu);
     this.baslikYazi = this.add.text(36, UST_YUKSEKLIK + 14, '', { fontFamily: MONO, fontSize: '14px', color: '#5FE3E8' }).setDepth(300);
     this.ilerleme = this.add.graphics().setDepth(300);
+    // Yonergeyi ve acik soruyu yeniden okutan hoparlor (yalnizca bolum ici okuma aciksa)
+    this.anlatim = { yonerge: [], soru: [] };
+    this.anlatimSurumu = 0;
+    this.okuDugme = okuDugmesi(this, 900 - (this.adimSayisi - 1) * 22 - 44, UST_YUKSEKLIK + 22, () => this.yenidenOku())
+      .setDepth(300)
+      .setVisible(ayarlar.sesliOkuma === 'acik');
 
-    muzikBaslat(guc(this.oyuncu));
+    muzikBaslat(`bolum${this.bolumNo}`, guc(this.oyuncu));
     okumaDurdur();
     this.bolumBaslangic = this.time.now;
     // Zor modda oynanan bolum ogretmen verisinde ayirt edilebilsin
@@ -73,6 +87,8 @@ export default class BolumTemel extends Phaser.Scene {
       if (i < no) this.ilerleme.fillStyle(0x5fe3e8, 1).fillCircle(x0 + i * 22, UST_YUKSEKLIK + 22, 4);
     }
     this.ipucu.adimAyarla(ad, ipuclari);
+    this.anlatim = { yonerge: [], soru: [] };
+    this.anlatimSurumu += 1;
     this.adimBaslangic = this.time.now;
     this.deneme = 0;
   }
@@ -93,7 +109,36 @@ export default class BolumTemel extends Phaser.Scene {
     this.yonergeYazi = this.ekle(
       this.add.text(36, UST_YUKSEKLIK + 40, metin, { fontFamily: OKUMA, fontSize: okumaBoyutu(18), color: '#D8F6FF', wordWrap: { width: 880 }, lineSpacing: 3 }).setDepth(300)
     );
+    this.anlat([{ yazi: this.yonergeYazi }], 'yonerge');
     return this.yonergeYazi;
+  }
+
+  // Anlatici (erkek ses) yonergeyi ve sorulari okur; okunan kisim sariya doner (ui/Karaoke.js).
+  // Siradaki diyalog replikleri (or. bolum girisi) once soylenir, anlatici onlardan sonra gelir.
+  // Yeni bir soru gelince henuz okunmamis eski yonerge ve soru okunmaz (ogrenci zaten ilerledi).
+  // tur: 'yonerge' | 'soru' (Secenekler.js tahmin kartlari bunu cagirir)
+  anlat(ogeler, tur = 'soru') {
+    this.anlatim[tur] = ogeler;
+    this.anlatimSirasi = (this.anlatimSirasi || 0) + 1;
+    const sira = this.anlatimSirasi;
+    const surum = this.anlatimSurumu;
+    const gecerli = () => surum === this.anlatimSurumu && sira === this.anlatimSirasi;
+    const dene = () => {
+      if (!gecerli() || !ogeler.some((o) => o.yazi && o.yazi.active)) return;
+      if (this.diyalog.bekleyenVar()) this.time.delayedCall(250, dene);
+      else karaokeOku(this, ogeler, { gecerli });
+    };
+    // Ayni karede cagrilan diyalog (yonergeden hemen sonra soylenen replik) once siraya girsin diye kisa beklenir
+    this.time.delayedCall(30, dene);
+  }
+
+  yenidenOku() {
+    okumaDurdur();
+    this.anlatimSirasi = (this.anlatimSirasi || 0) + 1;
+    const sira = this.anlatimSirasi;
+    const surum = this.anlatimSurumu;
+    const ogeler = [...this.anlatim.yonerge, ...this.anlatim.soru].filter((o) => o.yazi && o.yazi.active);
+    karaokeOku(this, ogeler, { gecerli: () => surum === this.anlatimSurumu && sira === this.anlatimSirasi });
   }
 
   yazi(x, y, metin, stil = {}) {

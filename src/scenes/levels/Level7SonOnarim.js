@@ -14,6 +14,7 @@ import { kivilcimYayici } from '../../fx/Particles.js';
 import { karistir } from '../../art/Rastgele.js';
 import { ayarlar } from '../../config/settings.js';
 import { okumaSuresi } from '../../systems/SesliOkuma.js';
+import { zemin as zeminRengi } from '../../config/colors.js';
 
 const doldur = (s, d) => s.replace(/\{(\w+)\}/g, (_, k) => (k in d ? d[k] : `{${k}}`));
 const kisitla = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -57,7 +58,7 @@ export default class Level7SonOnarim extends BolumTemel {
   karo(model, p, { baslik, iz = () => false, dur = () => false } = {}) {
     const g = this.ekle(this.add.graphics());
     const cizim = this.ekle(this.add.graphics());
-    g.fillStyle(0x04080d, 0.9).fillRoundedRect(p.x, p.y, p.w, p.h, 10);
+    g.fillStyle(zeminRengi('ekran'), 0.9).fillRoundedRect(p.x, p.y, p.w, p.h, 10);
     if (baslik) this.yazi(p.x + 10, p.y + 6, baslik, { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' });
     let t0 = this.time.now;
     let donmus = null;
@@ -83,6 +84,11 @@ export default class Level7SonOnarim extends BolumTemel {
     this.tablo = {};
     const KUTULAR = [[40, 150], [490, 150], [40, 320], [490, 320]];
     this.secili = null;
+    // Ipucu secili (henuz kaydedilmemis) parcaya gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const parca = this.secili === null ? null : k.parcalar[this.secili];
+      return parca && !this.tablo[parca.id] && parca.ipuclari ? { anahtar: parca.id, ipuclari: parca.ipuclari } : null;
+    });
     this.karolar = k.parcalar.map((parca, i) => {
       const p = { x: KUTULAR[i][0], y: KUTULAR[i][1], w: 430, h: 160 };
       const karo = this.karo(HAREKETLER[parca.id], p, { baslik: parca.ad.toLocaleUpperCase('tr'), iz: () => this.izAcik });
@@ -109,11 +115,11 @@ export default class Level7SonOnarim extends BolumTemel {
     this.soruAlani = [];
     const cevap = [null, null, null];
     const n = (o) => (this.soruAlani.push(this.ekle(o)), o);
-    n(this.add.rectangle(560, 590, 760, 150, 0x05070d, 1));
-    n(this.add.text(200, 500, parca.ad, { fontFamily: YAZI, fontSize: '17px', fontStyle: 'bold', color: '#FFFFFF' }));
+    n(this.add.rectangle(560, 590, 760, 150, zeminRengi('panel'), 1));
+    const okunacak = [{ yazi: n(this.add.text(200, 500, parca.ad, { fontFamily: YAZI, fontSize: '17px', fontStyle: 'bold', color: '#FFFFFF' })) }];
     veri.sorular.forEach((soru, s) => {
       const y = 540 + s * 50;
-      n(this.add.text(200, y - 10, soru, { fontFamily: YAZI, fontSize: '16px', color: '#D8F6FF' }));
+      okunacak.push({ yazi: n(this.add.text(200, y - 10, soru, { fontFamily: YAZI, fontSize: '16px', color: '#D8F6FF' })) });
       const ciplar = [true, false].map((deger, j) =>
         n(cip(this, 640 + j * 90, y, deger ? 'Evet' : 'Hayır', () => {
           cevap[s] = deger;
@@ -123,6 +129,7 @@ export default class Level7SonOnarim extends BolumTemel {
     });
     n(dugme(this, 840, 590, 'Kaydet', () => this.kaydet(i, cevap), { genislik: 120, yukseklik: 52, birincil: true, boyut: 17 }));
     if (parca.kerem) this.diyalog.soyle('Elif', parca.kerem.replace('Kerem: ', 'Kerem diyor ki: '));
+    this.anlat(okunacak);
   }
 
   kaydet(i, cevap) {
@@ -198,6 +205,11 @@ export default class Level7SonOnarim extends BolumTemel {
     this.secimler = k.parcalar.map(() => new Set());
     this.sabit = k.parcalar.map(() => false);
     this.seciliParca = 0;
+    // Ipucu secili (henuz durdurulmamis) parcaya gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const parca = k.parcalar[this.seciliParca];
+      return !this.sabit[this.seciliParca] && parca.ipuclari ? { anahtar: parca.id, ipuclari: parca.ipuclari } : null;
+    });
     this.gorevKarolari = k.parcalar.map((parca, i) => {
       const p = { x: 40 + (i % 3) * 296, y: 150 + Math.floor(i / 3) * 172, w: 284, h: 160 };
       const karo = this.karo(HAREKETLER[parca.id], p, { baslik: parca.ad.toLocaleUpperCase('tr'), dur: () => this.sabit[i] });
@@ -282,6 +294,8 @@ export default class Level7SonOnarim extends BolumTemel {
     const k = veri.final;
     const c = k.kontroller[i];
     this.altAdimBaslat();
+    // Ipucu acik kontrol kartina gore gelir
+    this.ipucu.baglamAyarla(() => (c.ipuclari ? { anahtar: `kontrol ${i + 1}`, ipuclari: c.ipuclari } : null));
     this.yazi(40, 160, `KONTROL ${i + 1}/${k.kontroller.length}`, { fontFamily: MONO, fontSize: '13px', color: '#5FE3E8' });
     this.ekle(
       secenekler(this, 120, 200, c.soru, c.secenekler, (s) => {
@@ -300,6 +314,9 @@ export default class Level7SonOnarim extends BolumTemel {
     const zor = ayarlar.zorMod;
     this.altAdimBaslat();
     this.yonerge(zor ? k.zorMod.iticiYonerge : k.iticiYonerge);
+    // Iticiler: once genel ipuclari; yanlis atesten sonra hatanin turune gore (sapma / fazla / az)
+    let sonHata = null;
+    this.ipucu.baglamAyarla(() => (sonHata ? { anahtar: sonHata, ipuclari: k.iticiIpuclari[sonHata] } : null));
     const iz = new Izgara({ x: 200, y: 360, birim: 34, sol: -2, sag: 10, alt: -4, ust: 4 });
     const g = this.ekle(this.add.graphics());
     iz.ciz(g, { alfa: zor ? 0.3 : 1 });
@@ -336,6 +353,7 @@ export default class Level7SonOnarim extends BolumTemel {
     const ates = this.ekle(dugme(this, 720, 470, 'ATEŞLE  ▸', () => {
       const R = topla(D, A.v, Y.v);
       const dogru = esitMi(R, k.hedef, 0.01);
+      sonHata = dogru ? null : Math.abs(R[1]) > 0.01 ? 'sapma' : R[0] > k.hedef[0] ? 'fazla' : 'az';
       bileskeAcik = true;
       ciz();
       this.cevap({ dogru, ayrinti: `final itici: ana ${A.v[0]}, dikey ${Y.v[1]} → bileşke (${R[0]}, ${R[1]})` });

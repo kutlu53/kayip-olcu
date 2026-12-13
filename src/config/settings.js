@@ -17,8 +17,9 @@ const telefon =
 
 export const ayarlar = Object.assign(
   // yaziTipi: 'sistem' | 'disleksi' (OpenDyslexic), altyazi: 'normal' | 'buyuk' | 'cokBuyuk' (CLAUDE.md §10.8)
-  // sesliOkuma: 'acik' | 'sahneler' (yalnizca ara sahneler) | 'kapali'
-  { kalite: null, hareketiAzalt: sistemHareketiAzalt, zorMod: false, yaziTipi: 'sistem', altyazi: telefon ? 'buyuk' : 'normal', muzik: true, efekt: true, sesliOkuma: 'acik' },
+  // gorunum: 'canli' (aydinlik, renkli zemin + simgeler) | 'sinematik' (karanlik, istasyonun isigi guc'e bagli)
+  // sesliOkuma: 'acik' | 'sahneler' (yalnizca ara sahneler) | 'kapali'; okumaHizi: 'yavas' | 'normal' | 'hizli' (her yerde ayni)
+  { kalite: null, hareketiAzalt: sistemHareketiAzalt, zorMod: false, yaziTipi: 'sistem', altyazi: telefon ? 'buyuk' : 'normal', muzik: 'hareketli', efekt: true, sesliOkuma: 'acik', okumaHizi: 'normal', gorunum: 'canli' },
   oku()
 );
 
@@ -29,6 +30,9 @@ if (['yuksek', 'orta', 'dusuk'].includes(url.get('kalite'))) ayarlar.kalite = ur
 // Altyazi ve diyalog panelindeki konusma metinlerinin olcegi
 export const ALTYAZI_OLCEGI = { normal: 1, buyuk: 1.25, cokBuyuk: 1.5 };
 export const altyaziOlcegi = () => ALTYAZI_OLCEGI[ayarlar.altyazi] || 1;
+
+// Muzik: 'hareketli' (her ekranin kendi temasi) | 'sakin' (ortam muzigi) | 'kapali'. Eski kayitlarda true/false
+export const muzikTarzi = () => (ayarlar.muzik === false || ayarlar.muzik === 'kapali' ? 'kapali' : ayarlar.muzik === 'sakin' ? 'sakin' : 'hareketli');
 
 export function kaydet() {
   try {

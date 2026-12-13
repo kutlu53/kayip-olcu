@@ -9,6 +9,7 @@ import { YAZI, MONO } from '../../ui/tipografi.js';
 import { reaktorDokusu } from '../../art/Reaktor.js';
 import { kivilcimYayici } from '../../fx/Particles.js';
 import { karistir } from '../../art/Rastgele.js';
+import { zemin as zeminRengi } from '../../config/colors.js';
 
 const K = veri.kuvvetler;
 const SIRA = ['kutle', 'em', 'guclu', 'zayif'];
@@ -106,6 +107,15 @@ export default class Level5DortKuvvet extends BolumTemel {
     let secKart = null;
     let kalan = k.olaylar.length;
     this.eslesmeler = {};
+    // Ipucu son dokunulan (henuz eslesmemis) alarma gore gelir; Kerem'in sorusunda o soruya gore
+    let sonOlay = null;
+    let keremAcik = false;
+    this.ipucu.baglamAyarla(() => {
+      if (keremAcik) return { anahtar: 'kerem', ipuclari: k.keremIpuclari };
+      if (sonOlay === null || kartlar[sonOlay].durum === 'tamam') return null;
+      const id = k.olaylar[sonOlay].id;
+      return { anahtar: id, ipuclari: k.alarmIpuclari[id] };
+    });
 
     const kartlar = k.olaylar.map((o, i) => {
       const x = 40 + i * 222;
@@ -123,7 +133,7 @@ export default class Level5DortKuvvet extends BolumTemel {
       kap.ciz = (d) => {
         const kenar = { bos: [0x3a4656, 1], secili: [0xffffff, 1], tamam: [renkSayi(K[o.dogru].renk), 1], yanlis: [0xd64545, 1] }[d];
         g.clear();
-        g.fillStyle(0x05070d, 0.92).fillRoundedRect(0, 0, 210, 268, 10);
+        g.fillStyle(zeminRengi('panel'), 0.92).fillRoundedRect(0, 0, 210, 268, 10);
         g.lineStyle(d === 'secili' ? 3 : 2, kenar[0], kenar[1]).strokeRoundedRect(0, 0, 210, 268, 10);
       };
       kap.durum = 'bos';
@@ -136,6 +146,7 @@ export default class Level5DortKuvvet extends BolumTemel {
       kap.on('pointerup', () => {
         if (kap.durum === 'tamam') return;
         secOlay = i;
+        sonOlay = i;
         kartlar.forEach((c, j) => c.durum !== 'tamam' && c.ciz(j === i ? 'secili' : c.durum));
         if (secKart) ata(i, secKart);
       });
@@ -154,6 +165,7 @@ export default class Level5DortKuvvet extends BolumTemel {
     const ata = (i, id) => {
       const o = k.olaylar[i];
       const kart = kartlar[i];
+      sonOlay = i;
       secOlay = null;
       secKart = null;
       kuvvetCipleri.forEach((d) => d.durum === 'secili' && d.durumAyarla('normal'));
@@ -180,9 +192,11 @@ export default class Level5DortKuvvet extends BolumTemel {
 
     const keremSorusu = () => {
       const s = k.kerem;
+      keremAcik = true;
       kuvvetCipleri.forEach((c) => c.setVisible(false));
       this.ekle(
         secenekler(this, 140, 438, s.soru, s.secenekler, (sec) => {
+          keremAcik = false;
           this.cevap({ dogru: sec.dogru, yanilgi: sec.yanilgi, ayrinti: `kerem yercekimi: ${sec.metin}` });
           this.diyalog.soyle('ARGE', sec.dogru ? s.dogru : s.yanlis);
           this.devam('Keşif 2  ▸', () => this.kesif2());
@@ -257,8 +271,12 @@ export default class Level5DortKuvvet extends BolumTemel {
 
   siddetOlcumu() {
     const s = veri.kesif2.siddet;
+    // Tahmin karti acikken ipucu bu soruya gore gelir
+    let acik = true;
+    this.ipucu.baglamAyarla(() => (acik ? { anahtar: 'siddet', ipuclari: s.ipuclari } : null));
     this.ekle(
       secenekler(this, 160, 520, s.soru, s.secenekler, (sec) => {
+        acik = false;
         this.cevap({ dogru: sec.dogru, yanilgi: sec.yanilgi, ayrinti: `en guclu tahmini: ${sec.metin}` });
         // Olcum cekirdek icinde (10⁻¹⁵ m): menzil cubuklari yerine siddet cubuklari.
         // Logaritmik olcek: uzunluk = (38 + us) / 38; her 10 kat ayni adim
@@ -345,7 +363,7 @@ export default class Level5DortKuvvet extends BolumTemel {
       for (let c = 0; c < 2; c++) {
         const x = PX + c * SW;
         const y = PY + r * SH;
-        g.fillStyle(0x05070d, 0.85).fillRect(x + 3, y + 3, SW - 6, SH - 6);
+        g.fillStyle(zeminRengi('panel'), 0.85).fillRect(x + 3, y + 3, SW - 6, SH - 6);
         g.lineStyle(1.5, 0x3a4656, 1).strokeRect(x + 3, y + 3, SW - 6, SH - 6);
         const h = { r, c, x: x + SW / 2, y: y + SH / 2, kuvvet: null, yazi: null };
         const alan = this.ekle(this.add.zone(h.x, h.y, SW - 6, SH - 6).setInteractive({ useHandCursor: true }));
@@ -355,9 +373,13 @@ export default class Level5DortKuvvet extends BolumTemel {
     }
     this.kivilcim = this.ekle(kivilcimYayici(this, 0, 0));
     this.secKuvvet = null;
+    // Ipucu son dokunulan kuvvete gore gelir (hangi sutun, hangi satir)
+    this.sonKuvvet = null;
+    this.ipucu.baglamAyarla(() => (this.sonKuvvet ? { anahtar: this.sonKuvvet, ipuclari: k.kuvvetIpuclari[this.sonKuvvet] } : null));
     this.panoCipleri = karistir(SIRA).map((id, j) => {
       const c = cip(this, 780, 210 + j * 72, K[id].kisa, () => {
         this.secKuvvet = id;
+        this.sonKuvvet = id;
         this.panoCipleri.forEach((d) => d.durum !== 'pasif' && d.durumAyarla(d === c ? 'secili' : 'normal'));
       }, { genislik: 200, boyut: 16 });
       c.id = id;
@@ -415,6 +437,9 @@ export default class Level5DortKuvvet extends BolumTemel {
   karsilastirma() {
     const k = veri.gorev;
     this.ipucu.adimAyarla('gorev.karsilastirma', [k.ipuclari[0], k.ipuclari[1]]);
+    // Yanlis cumleden sonra ipucu hatanin sidette mi menzilde mi olduguna gore gelir
+    let sonHata = null;
+    this.ipucu.baglamAyarla(() => (sonHata ? { anahtar: sonHata, ipuclari: k.karsilastirmaIpuclari[sonHata] } : null));
     this.yonerge(k.karsilastirmaYonerge);
     const S = { a: 0, b: 1, siddet: 0, menzil: 0 };
     const SIDDET = ['daha güçlüdür', 'daha zayıftır'];
@@ -446,6 +471,7 @@ export default class Level5DortKuvvet extends BolumTemel {
       const metin = yazi.text.replace(/[“”]/g, '');
       const dogru = siddetDogru && menzilDogru;
       const kutleGuclu = !siddetDogru && A === 'kutle' && S.siddet === 0;
+      sonHata = dogru ? null : !siddetDogru ? 'siddet' : 'menzil';
       this.cevap({ dogru, yanilgi: kutleGuclu ? 'M_KUTLE_CEKIMI_EN_GUCLU' : null, ayrinti: `karsilastirma: ${metin}` });
       if (!dogru) {
         this.gorevHata += 1;

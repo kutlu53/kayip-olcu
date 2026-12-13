@@ -38,6 +38,11 @@
             }
           ]
         },
+        "ipuclari": [
+          "Kapsül önce 3 m doğuya, sonra 4 m kuzeye gidiyor. Başlangıç noktasıyla varış noktası arasını bir cetvelle ölçseydin 7 m mi çıkardı?",
+          "Okul bahçesinde bir köşeden karşı köşeye çapraz yürümek, iki kenarı dolaşmaktan kısadır. Kapsülün başlangıca uzaklığı da o çapraz çizgidir.",
+          "Kenarları 3 m ve 4 m olan dik üçgenin çapraz kenarı 5 m’dir: 3² + 4² = 9 + 16 = 25 ve √25 = 5. Kapsül başlangıçtan 5 m uzakta olur."
+        ],
         "sonuc": {
           "dogru": "5 m! Rota 7 m sürdü ama kapsül başlangıçtan yalnızca 5 m uzakta.",
           "yanlis": "Ben de öyle sanmıştım… Ama ölçüm 5 m diyor. Rota 7 m sürdüğü hâlde neden 5 m?"
@@ -74,6 +79,11 @@
             }
           ]
         },
+        "ipuclari": [
+          "B rotası hangi yöne gidiyor? Kapsülü A’nın ucundan daha da uzağa mı götürüyor, yoksa başlangıca doğru geri mi?",
+          "B rotasını iki parçaya ayırarak düşün: 4 m batı ve 3 m kuzey (ızgarada say). Batıya giden 4 m, A’nın doğuya giden 4 m’sini tam geri alır.",
+          "A’nın 4 m doğusu ile B’nin 4 m batısı birbirini götürür; geriye yalnızca 3 m kuzey kalır. Kapsül başlangıçtan 3 m uzakta olur."
+        ],
         "sonuc": {
           "dogru": "3 m! B rotası geri dönünce A'nın bir kısmını götürdü.",
           "yanlis": "Ölçüm 3 m! Rota 9 m sürdü. B rotası A'nın bir kısmını geri mi aldı?"
@@ -101,6 +111,11 @@
         "dogru": true
       }
     ],
+    "ipuclariTahmin": [
+      "Bir koliyi iki arkadaşın farklı yönlere ittiğini düşün. Koli yalnızca güçlü itenin yönüne mi gider, yoksa ikisinin de etkisi görülür mü?",
+      "Keşif 1’i hatırla: B rotasını A’nın ucuna eklediğinde kapsül ikisinin arasında bir yöne varmıştı. F₂ okunu F₁’in ucuna taşıdığını hayal et.",
+      "Kapsül iki kuvvetin ortak etkisiyle F₁ ile F₂ arasındaki bir yönde gider: büyük olana daha yakın, ama tam onun yönünde değil."
+    ],
     "sonuc": {
       "dogru": "Arada bir yöne gitti! Kesikli çizgilere bak: bir paralelkenar oluştu, kapsül köşegen boyunca gitti.",
       "yanlis": "F₁ yönünde gitmedi! İki kuvvet birlikte etki etti. Kesikli çizgilere bak: kapsül paralelkenarın köşegeni boyunca gitti."
@@ -108,6 +123,18 @@
     "yonergeGorev": "Şimdi kapsülü HEDEF halkasına gönder. İticilerin uçlarındaki halkaları sürükleyerek güçlerini ayarla, sonra ATEŞLE.",
     "iskaAlt": "Hedefin altından geçti. Hangi iticinin gücünü değiştirirsen yön değişir?",
     "iskaUst": "Hedefin üstünden geçti. Hangi iticinin gücünü değiştirirsen yön değişir?",
+    "iskaIpuclari": {
+      "alt": [
+        "Kapsül hedefin altından geçti: mavi ok fazla yatık. Hangi itici kapsülü daha çok yukarı itiyor, F₁ mi F₂ mi?",
+        "F₂ neredeyse yukarı bakıyor, F₁ ise neredeyse sağa. Mavi oku yukarı kaldırmak için F₂’nin payı artmalı ya da F₁’in payı azalmalı.",
+        "F₂’nin ucundaki halkayı dışarı sürükle (ya da F₁’i kısalt). Mavi ok hedef halkasının ortasına bakınca ATEŞLE."
+      ],
+      "ust": [
+        "Kapsül hedefin üstünden geçti: mavi ok fazla dik. Hangi itici kapsülü daha çok sağa itiyor, F₁ mi F₂ mi?",
+        "F₁ neredeyse sağa bakıyor, F₂ ise neredeyse yukarı. Mavi oku aşağı indirmek için F₁’in payı artmalı ya da F₂’nin payı azalmalı.",
+        "F₁’in ucundaki halkayı dışarı sürükle (ya da F₂’yi kısalt). Mavi ok hedef halkasının ortasına bakınca ATEŞLE."
+      ]
+    },
     "isabet": "Tam hedefte! F₂'nin kesikli kopyası F₁'in ucunda duruyor: uç uca ekleme ile paralelkenar aynı mavi oku veriyor.",
     "ipuclari": [
       "Kapsül iki kuvvetin ortak etkisinin yönünde gidiyor. O yön mavi okla gösteriliyor. Mavi ok hedefe bakıyor mu?",
@@ -195,6 +222,45 @@
       "Açıya komşu kenar cos ile, karşı kenar sin ile bulunur.",
       "Fx = 5 · cos 37° = 5 · 0,8 = 4 N."
     ],
+    "bilesenIpuclari": {
+      "eksen": [
+        "Fx yatay (sağa-sola), Fy dikey (yukarı-aşağı) bileşendir. Sızıntı oku yatayda kaç kare, dikeyde kaç kare gidiyor?",
+        "Sızıntı okunun ucuna bak: sağa 4 kare, aşağı 3 kare. Sen bu iki sayının yerini değiştirmiş olabilir misin?",
+        "Fx = 4 N (sağa), Fy = −3 N (aşağı). Fx okunu 4 kareye, Fy okunu aşağı 3 kareye getir."
+      ],
+      "yon": [
+        "Büyüklükler doğru! Peki yönler? Sızıntı oku sağa mı sola mı, yukarı mı aşağı mı gidiyor?",
+        "Bileşen de bir vektördür: aynı büyüklük ters yöne bakarsa, uç uca ekleyince bambaşka bir noktaya varırsın. Mavi oka bak.",
+        "Fx sağa 4 N, Fy aşağı 3 N olmalı. Ters bakan oku öbür yana sürükle."
+      ],
+      "toplam": [
+        "Fx ile Fy’nin büyüklükleri toplamı 5 N olsun diye mi ayarladın? Mavi ok sızıntı okunun ucuna vardı mı?",
+        "Keşif 1’de 3 m + 4 m’lik rotalar uç uca eklenince 5 m ediyordu. Yani bileşenlerin toplamı 5 etmek zorunda değil; okun ucunun yatay ve dikey hizasına bak.",
+        "Sızıntı okunun ucundan eksenlere dik çizgiler indir: Fx = 4 N (sağa), Fy = −3 N (aşağı)."
+      ]
+    },
+    "iticiIpuclari": {
+      "sapmaUst": [
+        "Kapsül yukarı kaçtı: dikeydeki kuvvetlerin toplamı yukarı bakıyor. Dikey itici, sızıntının aşağı itişinden büyük mü?",
+        "Dikeyde iki kuvvet var: sızıntının 3 N aşağı bileşeni (Fy) ve dikey itici. Kapsül düz gitsin diye bu ikisinin toplamı sıfır olmalı.",
+        "Dikey iticiyi tam 3 N yukarı ayarla: Fy ile aynı büyüklükte, zıt yönde."
+      ],
+      "sapmaAlt": [
+        "Kapsül aşağı kaçtı: dikeydeki kuvvetlerin toplamı aşağı bakıyor. Dikey itici sızıntının aşağı itişini karşılıyor mu?",
+        "Dikeyde iki kuvvet var: sızıntının 3 N aşağı bileşeni (Fy) ve dikey itici. Dikey itici yukarı bakmalı ve Fy kadar güçlü olmalı.",
+        "Dikey iticiyi tam 3 N yukarı ayarla: Fy ile aynı büyüklükte, zıt yönde."
+      ],
+      "hizli": [
+        "Kapsül porta gittikçe hızlandı: yataydaki kuvvetlerin toplamı ileri bakıyor. Yatay itici, sızıntının 4 N ileri itişini dengeliyor mu?",
+        "Kapsül zaten sabit hızla geliyor. Uzayda sürtünme yok; hızı değişmesin diye yataydaki kuvvetlerin toplamı sıfır olmalı.",
+        "Yatay iticiyi tam 4 N geriye (sola) ayarla: Fx ile aynı büyüklükte, zıt yönde."
+      ],
+      "yavas": [
+        "Kapsül yavaşladı: yataydaki kuvvetlerin toplamı geriye bakıyor. Yatay itici fazla mı güçlü?",
+        "Sızıntı kapsülü 4 N ileri itiyor (Fx). Yatay itici bundan güçlüyse kapsül frenlenir; zayıfsa hızlanır.",
+        "Yatay iticiyi tam 4 N geriye (sola) ayarla: ne fazla ne eksik."
+      ]
+    },
     "ipuclariItici": [
       "Kapsülün düz ve sabit hızla gitmesi için her yöndeki kuvvetlerin toplamı ne olmalı?",
       "Keşif 1'in 3. örneğinde zıt yönlü rotalar birbirinin bir kısmını götürmüştü.",

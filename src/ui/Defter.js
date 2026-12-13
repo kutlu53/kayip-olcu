@@ -7,12 +7,13 @@ import bolumler from '../data/levels.json';
 import { defterBolumleri, TUR_ADI, onayMetni, defterPdf, pdfDosyaAdi } from '../systems/Notebook.js';
 import { oyuncuKaydet } from '../systems/SaveSystem.js';
 import { olayKaydet, dosyaIndir } from '../systems/Telemetry.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 // Gozlem Defteri simgesi (CLAUDE.md §6, alt kose)
 export function defterSimgesi(sahne, x, y, oyuncuGetir, secenek = {}) {
   const kap = sahne.add.container(x, y).setDepth(450);
   const g = sahne.add.graphics();
-  g.fillStyle(0x0b1426, 0.9).fillRoundedRect(-36, -36, 72, 72, 12);
+  g.fillStyle(zeminRengi('kart'), 0.9).fillRoundedRect(-36, -36, 72, 72, 12);
   g.lineStyle(2, 0x5fe3e8, 0.7).strokeRoundedRect(-36, -36, 72, 72, 12);
   // Defter cizimi: kapak, sirt, satirlar
   g.fillStyle(0xd8f6ff, 0.12).fillRect(-16, -20, 32, 36);

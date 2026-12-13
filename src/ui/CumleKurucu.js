@@ -1,5 +1,6 @@
 import { dugme } from './Dugme.js';
 import { YAZI } from './tipografi.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 // Gozlem Defteri genellemesi: cumle parcalarina dokunarak kural kurma ya da serbest metin (CLAUDE.md §6)
 export function cumleKurucu(sahne, { x, y, genislik, parcalar, kontrol, serbestMetin = true, bosMetin = 'Parçalara dokunarak kuralını kur…' }) {
@@ -7,7 +8,7 @@ export function cumleKurucu(sahne, { x, y, genislik, parcalar, kontrol, serbestM
   const secilen = [];
   const g = sahne.add.graphics();
   const cizgiY = y + 70;
-  g.fillStyle(0x05070d, 0.7).fillRoundedRect(x, y, genislik, 110, 10);
+  g.fillStyle(zeminRengi('panel'), 0.8).fillRoundedRect(x, y, genislik, 110, 10);
   g.lineStyle(2, 0xd8f6ff, 0.35).strokeRoundedRect(x, y, genislik, 110, 10);
   const cumle = sahne.add.text(x + 18, y + 16, '', { fontFamily: YAZI, fontSize: '22px', color: '#FFFFFF', wordWrap: { width: genislik - 36 }, lineSpacing: 6 });
   const bos = sahne.add.text(x + 18, y + 16, bosMetin, { fontFamily: YAZI, fontSize: '20px', color: '#8A96A6', fontStyle: 'italic' });
@@ -48,7 +49,7 @@ export function cumleKurucu(sahne, { x, y, genislik, parcalar, kontrol, serbestM
     const yazi = sahne.add.text(0, 0, metin, { fontFamily: YAZI, fontSize: `${boyut}px`, color: '#E6F7FA' }).setOrigin(0.5);
     const cip = sahne.add.container(cx, cy);
     const zemin = sahne.add.graphics();
-    zemin.fillStyle(0x0b1426, 0.9).fillRoundedRect(-w / 2, -26, w, 52, 26);
+    zemin.fillStyle(zeminRengi('kart'), 0.9).fillRoundedRect(-w / 2, -26, w, 52, 26);
     zemin.lineStyle(2, 0x5fe3e8, 0.6).strokeRoundedRect(-w / 2, -26, w, 52, 26);
     cip.add([zemin, yazi]);
     cip.setSize(w, 52).setInteractive({ useHandCursor: true });

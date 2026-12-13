@@ -10,6 +10,7 @@ import { YAZI, MONO } from '../../ui/tipografi.js';
 import { gunesPaneliDokusu, dronDokusu } from '../../art/Panel.js';
 import { dunyaDokusu } from '../../art/Earth.js';
 import { karistir } from '../../art/Rastgele.js';
+import { zemin as zeminRengi } from '../../config/colors.js';
 
 const doldur = (s, d) => s.replace(/\{(\w+)\}/g, (_, k) => (k in d ? d[k] : `{${k}}`));
 const VEKTOR = '#F28C28';
@@ -120,12 +121,18 @@ export default class Level3Romorkor extends BolumTemel {
     this.adimBaslat({ no: 0, baslik: k.baslik, ipuclari: k.ipuclari, ad: 'kesif' });
     this.yonerge(k.yonerge);
     this.tablo = [];
+    // Ipucu ekrandaki deneye gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const d = k.deneyler[this.deneyNo];
+      return d ? { anahtar: `deney ${this.deneyNo + 1}`, ipuclari: d.ipuclari } : null;
+    });
     this.deney(0);
   }
 
   deney(i) {
     const k = veri.kesif;
     const d = k.deneyler[i];
+    this.deneyNo = i;
     this.altAdimBaslat();
     this.yazi(40, 156, `DENEY ${i + 1}/${k.deneyler.length}`, { fontFamily: MONO, fontSize: '13px', color: '#5FE3E8' });
     this.cetvel(80, 600, 420);
@@ -156,7 +163,7 @@ export default class Level3Romorkor extends BolumTemel {
   tabloCiz(x, y) {
     if (this.tabloNesneleri) this.tabloNesneleri.forEach((n) => n.destroy());
     const g = this.add.graphics();
-    g.fillStyle(0x05070d, 0.8).fillRoundedRect(x, y, 270, 46 + Math.max(1, this.tablo.length) * 28, 8);
+    g.fillStyle(zeminRengi('panel'), 0.85).fillRoundedRect(x, y, 270, 46 + Math.max(1, this.tablo.length) * 28, 8);
     g.lineStyle(1, 0x5fe3e8, 0.4).strokeRoundedRect(x, y, 270, 46 + Math.max(1, this.tablo.length) * 28, 8);
     const n = [g, this.add.text(x + 10, y + 6, 'VERİ TABLOSU', { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' })];
     n.push(this.add.text(x + 10, y + 24, 'Dronlar', { fontFamily: YAZI, fontSize: '13px', fontStyle: 'bold', color: VEKTOR }));
@@ -215,12 +222,18 @@ export default class Level3Romorkor extends BolumTemel {
     const k = veri.gorev;
     this.adimBaslat({ no: 2, baslik: k.baslik, ipuclari: k.ipuclari, ad: 'gorev' });
     this.yonerge(k.yonerge);
+    // Ipucu ekrandaki senaryoya gore gelir
+    this.ipucu.baglamAyarla(() => {
+      const s = k.senaryolar[this.senaryoNo];
+      return s ? { anahtar: `senaryo ${s.ad}`, ipuclari: s.ipuclari } : null;
+    });
     this.senaryo(0);
   }
 
   senaryo(i) {
     const k = veri.gorev;
     const s = k.senaryolar[i];
+    this.senaryoNo = i;
     this.altAdimBaslat();
     const X0 = 230;
     const Y = 345;

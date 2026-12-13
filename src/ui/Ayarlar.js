@@ -1,9 +1,9 @@
 import { modalAc } from './Panel.js';
 import { dugme } from './Dugme.js';
 import { YAZI, yaziTipiYukle } from './tipografi.js';
-import { ayarlar, kaydet } from '../config/settings.js';
+import { ayarlar, kaydet, muzikTarzi } from '../config/settings.js';
 import { KADEMELER, kademeAdi, sonrakiKademe } from '../fx/Quality.js';
-import { sesSeviyesiUygula } from '../systems/Ses.js';
+import { sesSeviyesiUygula, muzikYenile } from '../systems/Ses.js';
 import { sesleriYukle, sesSec, sesAdi, sesleriDene, durdur as okumaDurdur } from '../systems/SesliOkuma.js';
 
 const SIRA = (liste, deger) => liste[(liste.indexOf(deger) + 1) % liste.length];
@@ -16,6 +16,12 @@ export function ayarlarAc(sahne) {
       aciklama: 'Eski akıllı tahtalarda “Düşük” daha akıcı çalışır.',
       deger: () => KADEMELER[kademeAdi()].ad,
       degistir: () => sonrakiKademe()
+    },
+    {
+      ad: 'Görünüm',
+      aciklama: 'Canlı: renkli zemin ve simgeler. Sinematik: karanlık istasyon. (Sonraki ekranda)',
+      deger: () => (ayarlar.gorunum === 'sinematik' ? 'Sinematik' : 'Canlı'),
+      degistir: () => (ayarlar.gorunum = ayarlar.gorunum === 'sinematik' ? 'canli' : 'sinematik')
     },
     {
       ad: 'Hareketi azalt',
@@ -38,7 +44,7 @@ export function ayarlarAc(sahne) {
     },
     {
       ad: 'Sesli okuma',
-      aciklama: 'Konuşmaları tarayıcının Türkçe sesi okur. Altyazı her zaman açıktır.',
+      aciklama: 'Konuşmaları, yönergeleri ve soruları tarayıcının Türkçe sesi okur. Altyazı her zaman açıktır.',
       deger: () => ({ acik: 'Açık', sahneler: 'Yalnızca ara sahneler', kapali: 'Kapalı' }[ayarlar.sesliOkuma] || 'Açık'),
       degistir: () => {
         ayarlar.sesliOkuma = SIRA(['acik', 'sahneler', 'kapali'], ayarlar.sesliOkuma || 'acik');
@@ -46,10 +52,19 @@ export function ayarlarAc(sahne) {
       }
     },
     {
+      ad: 'Okuma hızı',
+      aciklama: 'Bütün karakterler ve bütün bölümler bu hızla okunur.',
+      deger: () => ({ yavas: 'Yavaş', normal: 'Normal', hizli: 'Hızlı' }[ayarlar.okumaHizi] || 'Normal'),
+      degistir: () => (ayarlar.okumaHizi = SIRA(['yavas', 'normal', 'hizli'], ayarlar.okumaHizi || 'normal'))
+    },
+    {
       ad: 'Müzik',
-      aciklama: 'Ortam müziği; geri sayım yaklaştıkça nabız hızlanır.',
-      deger: () => (ayarlar.muzik === false ? 'Kapalı' : 'Açık'),
-      degistir: () => (ayarlar.muzik = ayarlar.muzik === false)
+      aciklama: 'Hareketli: her bölümün kendi müziği. Sakin: yavaş ortam müziği.',
+      deger: () => ({ hareketli: 'Hareketli', sakin: 'Sakin', kapali: 'Kapalı' }[muzikTarzi()]),
+      degistir: () => {
+        ayarlar.muzik = SIRA(['hareketli', 'sakin', 'kapali'], muzikTarzi());
+        muzikYenile();
+      }
     },
     {
       ad: 'Ses efektleri',
@@ -65,9 +80,10 @@ export function ayarlarAc(sahne) {
     }
   ];
 
+  const ARALIK = 53;
   return modalAc(sahne, 'AYARLAR', (kap, alan) => {
     satirlar.forEach((s, i) => {
-      const y = alan.ust + 22 + i * 62;
+      const y = alan.ust + 22 + i * ARALIK;
       kap.add(sahne.add.text(alan.sol, y - 13, s.ad, { fontFamily: YAZI, fontSize: '20px', fontStyle: 'bold', color: '#D8F6FF' }).setOrigin(0, 0.5));
       kap.add(sahne.add.text(alan.sol, y + 13, s.aciklama, { fontFamily: YAZI, fontSize: '14px', color: '#8A96A6', wordWrap: { width: alan.genislik - 300 } }).setOrigin(0, 0.5));
       const d = dugme(sahne, alan.sol + alan.genislik - 130, y, s.deger(), async () => {
@@ -77,20 +93,20 @@ export function ayarlarAc(sahne) {
         d.yaziAyarla(s.deger());
         // Okuma yazi tipi sonraki metinlerde kullanilir; once dosya yuklenir
         if (s.yaziTipi) await yaziTipiYukle();
-      }, { genislik: 280, yukseklik: 52, boyut: 17 });
+      }, { genislik: 280, yukseklik: 48, boyut: 17 });
       kap.add(d);
     });
 
     // Bu cihazdaki Turkce sesler: ogretmen derse girmeden tahtada bir kez kontrol eder
-    const sy = alan.ust + 22 + satirlar.length * 62 + 4;
+    const sy = alan.ust + 22 + satirlar.length * ARALIK + 4;
     const bilgi = sahne.add.text(alan.sol, sy, 'Türkçe sesler aranıyor…', { fontFamily: YAZI, fontSize: '15px', color: '#9FE9EC', wordWrap: { width: alan.genislik - 300 }, lineSpacing: 3 }).setOrigin(0, 0.5);
     kap.add(bilgi);
-    kap.add(dugme(sahne, alan.sol + alan.genislik - 130, sy, '▶  Sesleri dene', () => sesleriDene(), { genislik: 280, yukseklik: 52, boyut: 17 }));
+    kap.add(dugme(sahne, alan.sol + alan.genislik - 130, sy, '▶  Sesleri dene', () => sesleriDene(), { genislik: 280, yukseklik: 48, boyut: 17 }));
     sesleriYukle().then((liste) => {
       if (!bilgi.active) return;
       if (!liste.length) return bilgi.setText('Bu cihazda Türkçe ses yok: konuşmalar yalnızca altyazıyla gösterilir.');
       const ad = (k) => sesAdi(sesSec(k).ses);
-      bilgi.setText(`Elif: ${ad('Elif')} · Kerem, Feza: ${ad('Kerem')} · ARGE: ${ad('ARGE')}
+      bilgi.setText(`Anlatıcı: ${ad('Anlatici')} · Elif: ${ad('Elif')} · Kerem, Feza: ${ad('Kerem')} · ARGE: ${ad('ARGE')}
 Çevrim içi sesler internet yoksa yerel sese geçer.`);
     });
   }, { genislik: 920, yukseklik: 700 });

@@ -22,6 +22,7 @@ describe('Sesli okuma metni', () => {
     expect(konusmaMetni('101 300 Pa')).toBe('101300 paskal');
     expect(konusmaMetni('3 600 000 J')).toBe('3600000 jul');
     expect(konusmaMetni('Fx = 5 · cos 37°')).toBe('Fx = 5 çarpı cos 37 derece');
+    expect(konusmaMetni('293 K yaklaşık 20 °C.')).toBe('293 kelvin yaklaşık 20 santigrat derece.');
   });
 
   it('birimden sonraki ekler okunan sözcüğe uyar', () => {
@@ -36,5 +37,25 @@ describe('Sesli okuma metni', () => {
   it('sahne notları okunmaz', () => {
     expect(konusmaMetni('[sinyal kesildi]')).toBe('');
     expect(konusmaMetni('Stajyer! Sen ve Komutan… [parazit]')).toBe('Stajyer! Sen ve Komutan…');
+  });
+});
+
+import { sozcukHaritasi, vurguSonu } from '../src/systems/SesliOkuma.js';
+
+describe('Karaoke sözcük eşlemesi', () => {
+  it('birimler uzasa da vurgu doğru sözcüğe düşer', () => {
+    const metin = 'İstasyonun sürati 7660 m/s ve kütlesi 7200 kg.';
+    const okunan = konusmaMetni(metin);
+    const h = sozcukHaritasi(metin);
+    expect(vurguSonu(h, 0)).toBe('İstasyonun'.length);
+    // "ve" sözcüğünün okunan metindeki başı
+    const ve = okunan.indexOf(' ve ') + 1;
+    expect(metin.slice(0, vurguSonu(h, ve))).toBe('İstasyonun sürati 7660 m/s ve');
+    expect(vurguSonu(h, okunan.length)).toBe(metin.length);
+  });
+
+  it('vurgu hiç geri gitmez', () => {
+    const h = sozcukHaritasi('3 600 000 J enerji, 101 300 Pa basınç');
+    for (let i = 1; i < h.length; i++) expect(h[i].konusmaBas).toBeGreaterThanOrEqual(h[i - 1].konusmaBas);
   });
 });

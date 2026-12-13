@@ -1,5 +1,6 @@
 import { YAZI, MONO, aralikli } from './tipografi.js';
 import { dugme } from './Dugme.js';
+import { zemin as zeminRengi } from '../config/colors.js';
 
 export const UST_YUKSEKLIK = 64;
 const SISTEM_SAYISI = 7;
@@ -8,7 +9,7 @@ const SISTEM_SAYISI = 7;
 export function ustCubuk(sahne, { menuye, menuEtiketi = 'Menü' } = {}) {
   const kap = sahne.add.container(0, 0).setDepth(500);
   const zemin = sahne.add.graphics();
-  zemin.fillStyle(0x05070d, 0.88).fillRect(0, 0, 1280, UST_YUKSEKLIK);
+  zemin.fillStyle(zeminRengi('panel'), 0.88).fillRect(0, 0, 1280, UST_YUKSEKLIK);
   zemin.lineStyle(1.5, 0x5fe3e8, 0.35).lineBetween(0, UST_YUKSEKLIK, 1280, UST_YUKSEKLIK);
 
   const etiket = { fontFamily: MONO, fontSize: '11px', color: '#8A96A6' };

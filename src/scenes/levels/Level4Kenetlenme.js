@@ -11,6 +11,7 @@ import { ayarlar } from '../../config/settings.js';
 import { dunyaDokusu } from '../../art/Earth.js';
 import { karistir } from '../../art/Rastgele.js';
 import { tibbiKapsulDokusu, istasyonPortuOlustur, sizintiYayici, SIZINTI_NOKTASI, KAPSUL_BURUN, PORT_YUZU } from '../../art/Port.js';
+import { zemin as zeminRengi } from '../../config/colors.js';
 
 const CSS = { vektor: '#F28C28', bileske: '#4A90E8', bilesen: '#3BB273', skaler: '#E6E8EB' };
 const birim = ([x, y]) => {
@@ -84,11 +85,15 @@ export default class Level4Kenetlenme extends BolumTemel {
     });
     this.tabloCiz(560, 140);
     this.tahmin = null;
+    // Tahmin karti acikken ipucu o ornegin sorusuna gore gelir; sonra suruklemeye gore (genel)
+    let tahminAcik = !!ornek.tahmin;
+    this.ipucu.baglamAyarla(() => (tahminAcik && ornek.ipuclari ? { anahtar: `ornek${i + 1}.tahmin`, ipuclari: ornek.ipuclari } : null));
     if (ornek.tahmin) {
       B.kilitle();
       this.ekle(
         secenekler(this, 560, 280, ornek.tahmin.soru, ornek.tahmin.secenekler, (s) => {
           this.tahmin = s;
+          tahminAcik = false;
           this.cevap({ dogru: s.dogru, yanilgi: s.yanilgi, ayrinti: `kesif1.${i + 1} tahmin: ${s.metin}` });
           B.kilitle(false);
           this.diyalog.soyle('Elif', 'Şimdi deneyelim: B rotasını sürükle.');
@@ -147,7 +152,7 @@ export default class Level4Kenetlenme extends BolumTemel {
     const satirlar = this.tablo.filter(Boolean);
     const sutunlar = [['Örnek', 70, CSS.skaler], ['|A|', 60, CSS.vektor], ['|B|', 60, CSS.vektor], ['|A|+|B|', 90, CSS.skaler], ['Mavi ok', 80, CSS.bileske]];
     const genislik = sutunlar.reduce((t, s) => t + s[1], 0);
-    g.fillStyle(0x05070d, 0.8).fillRoundedRect(x, y, genislik, 54 + Math.max(1, this.tablo.length) * 26, 8);
+    g.fillStyle(zeminRengi('panel'), 0.85).fillRoundedRect(x, y, genislik, 54 + Math.max(1, this.tablo.length) * 26, 8);
     g.lineStyle(1, 0x5fe3e8, 0.4).strokeRoundedRect(x, y, genislik, 54 + Math.max(1, this.tablo.length) * 26, 8);
     const nesneler = [g, this.add.text(x + 10, y + 6, aralikli('VERİ TABLOSU'), { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' })];
     let sx = x;
@@ -171,7 +176,7 @@ export default class Level4Kenetlenme extends BolumTemel {
   // ---------------- KESIF 2: iki itici, paralelkenar ----------------
   kesif2() {
     const k = veri.kesif2;
-    this.adimBaslat({ no: 1, baslik: k.baslik, ad: 'kesif2.tahmin' });
+    this.adimBaslat({ no: 1, baslik: k.baslik, ipuclari: k.ipuclariTahmin, ad: 'kesif2.tahmin' });
     this.tahmin = null;
     this.yonerge(k.yonergeTahmin);
     const iz = new Izgara({ x: 150, y: 540, birim: 40, sol: -2, sag: 9, alt: -1, ust: 8 });
@@ -208,6 +213,8 @@ export default class Level4Kenetlenme extends BolumTemel {
     ciz();
 
     let ucuyor = false;
+    // Iskadan sonra ipucu kapsulun hedefin altindan mi ustunden mi gectigine gore gelir
+    let sonIska = null;
     const atesle = (degerlendir) => {
       if (ucuyor) return;
       ucuyor = true;
@@ -233,6 +240,7 @@ export default class Level4Kenetlenme extends BolumTemel {
           if (!degerlendir) return sonrakiAsama();
           const fark = aciFarki(R, hedef);
           const isabet = buyukluk(hedef) * Math.sin((fark * Math.PI) / 180) <= HEDEF_YARICAP;
+          sonIska = isabet ? null : aci(R) < aci(hedef) ? 'alt' : 'ust';
           this.cevap({ dogru: isabet, ayrinti: `kesif2.hedef aci farki ${Math.round(fark)}°, F1=${yaz(buyukluk(F1.v))} F2=${yaz(buyukluk(F2.v))}` });
           if (isabet) {
             this.diyalog.soyle('ARGE', k.isabet);
@@ -249,6 +257,7 @@ export default class Level4Kenetlenme extends BolumTemel {
     const sonrakiAsama = () => {
       this.diyalog.soyle('ARGE', this.tahmin && !this.tahmin.dogru ? k.sonuc.yanlis : k.sonuc.dogru);
       this.ipucu.adimAyarla('kesif2.hedef', k.ipuclari);
+      this.ipucu.baglamAyarla(() => (sonIska ? { anahtar: `iska.${sonIska}`, ipuclari: k.iskaIpuclari[sonIska] } : null));
       this.yonerge(k.yonergeGorev);
       hg.lineStyle(3, 0xffffff, 0.9).strokeCircle(...iz.ekran(hedef), HEDEF_YARICAP * iz.birim);
       hg.lineStyle(1, 0xffffff, 0.5).strokeCircle(...iz.ekran(hedef), HEDEF_YARICAP * iz.birim * 0.4);
@@ -345,6 +354,9 @@ export default class Level4Kenetlenme extends BolumTemel {
     this.Fx = this.vektor(iz, { v: [2, 0], etiket: 'Fx', birimAdi: 'N', stil: STILLER.bilesen, kisit: ([x]) => [kisitla(x, -5, 6), 0], degisti: temizleKontrol });
     this.Fy = this.vektor(iz, { v: [0, 2], etiket: 'Fy', birimAdi: 'N', stil: STILLER.bilesen, kisit: ([, y]) => [0, kisitla(y, -5, 4)], degisti: temizleKontrol });
     this.gorevDugme = this.ekle(dugme(this, 300, 640, 'KONTROL ET', () => this.bilesenKontrol(), { genislik: 220, yukseklik: 56, birincil: true, boyut: 18 }));
+    // Ipucu son kontroldeki hatanin turune gore gelir (eksenler karisti / yon ters / buyuklukler toplandi)
+    this.sonHata = null;
+    this.ipucu.baglamAyarla(() => (this.sonHata ? { anahtar: this.sonHata, ipuclari: k.bilesenIpuclari[this.sonHata] } : null));
   }
 
   bilesenKontrol() {
@@ -355,11 +367,19 @@ export default class Level4Kenetlenme extends BolumTemel {
     const dogru = fx === L1 && fy === L2;
     let yanilgi = null;
     let ayrinti = `bilesen Fx=${fx}, Fy=${fy}`;
+    this.sonHata = null;
     if (!dogru) {
       this.gorevHata += 1;
-      if (Math.abs(fx) + Math.abs(fy) === buyukluk(k.sizinti)) yanilgi = 'M_BILESKE_TOPLAM';
-      else if (Math.abs(fx) === Math.abs(L2) && Math.abs(fy) === Math.abs(L1)) ayrinti += ' (eksen karisikligi)';
-      else if (Math.abs(fx) === Math.abs(L1) && Math.abs(fy) === Math.abs(L2)) ayrinti += ' (yon hatasi)';
+      if (Math.abs(fx) + Math.abs(fy) === buyukluk(k.sizinti)) {
+        yanilgi = 'M_BILESKE_TOPLAM';
+        this.sonHata = 'toplam';
+      } else if (Math.abs(fx) === Math.abs(L2) && Math.abs(fy) === Math.abs(L1)) {
+        ayrinti += ' (eksen karisikligi)';
+        this.sonHata = 'eksen';
+      } else if (Math.abs(fx) === Math.abs(L1) && Math.abs(fy) === Math.abs(L2)) {
+        ayrinti += ' (yon hatasi)';
+        this.sonHata = 'yon';
+      }
     }
     this.cevap({ dogru, yanilgi, ayrinti });
     // Sonuc: bilesenler uc uca eklenir, ulasilan nokta mavi okla gosterilir
@@ -381,6 +401,9 @@ export default class Level4Kenetlenme extends BolumTemel {
   iticiAsamasi() {
     const k = veri.gorev;
     this.ipucu.adimAyarla('gorev.itici', k.ipuclariItici);
+    // Ipucu son kenetlenme denemesinin sonucuna gore gelir (ustten / alttan / hizli / yavas)
+    this.sonHata = null;
+    this.ipucu.baglamAyarla(() => (this.sonHata ? { anahtar: this.sonHata, ipuclari: k.iticiIpuclari[this.sonHata] } : null));
     this.yonerge(k.yonergeItici);
     this.kontrolG.clear();
     for (const v of [this.Fx, this.Fy]) for (const n of v.nesneler()) n.setAlpha(0.4);
@@ -415,6 +438,7 @@ export default class Level4Kenetlenme extends BolumTemel {
       this.guncelleyiciler = this.guncelleyiciler.filter((f) => f !== adim);
       const basari = tur === 'basari';
       if (!basari) this.gorevHata += 1;
+      this.sonHata = basari ? null : tur;
       this.cevap({ dogru: basari, ayrinti: `kenetlenme ${tur}: Tx=${this.Tx.v[0]}, Ty=${this.Ty.v[1]}, net=(${yaz(net[0])}, ${yaz(net[1])})` });
       if (basari) return this.kenetlendi();
       this.diyalog.soyle('ARGE', { sapmaUst: k.sapmaUst, sapmaAlt: k.sapmaAlt, hizli: k.hizli, yavas: k.yavas }[tur]);

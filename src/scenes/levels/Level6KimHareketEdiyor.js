@@ -11,7 +11,7 @@ import { YAZI, MONO } from '../../ui/tipografi.js';
 import { halkaCiz, dunyaSimgesi, nokta, zemineDondur, kargoRobotuDokusu } from '../../art/Halka.js';
 import { dunyaDokusu } from '../../art/Earth.js';
 import { karistir } from '../../art/Rastgele.js';
-import { PEDAGOJIK } from '../../config/colors.js';
+import { PEDAGOJIK, zemin as zeminRengi } from '../../config/colors.js';
 
 const doldur = (s, d) => s.replace(/\{(\w+)\}/g, (_, k) => (k in d ? d[k] : `{${k}}`));
 const SKALER = '#E6E8EB';
@@ -80,6 +80,8 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     const k = veri.kesif1;
     const r = k.rotalar[i];
     this.altAdimBaslat();
+    // Ipucu o rotanin tahmin sorusuna gore gelir (tahminsiz rotada genel ipuclari)
+    this.ipucu.baglamAyarla(() => (r.ipuclari ? { anahtar: `rota ${r.ad}`, ipuclari: r.ipuclari } : null));
     this.tabloCiz();
     this.yazi(40, 152, `ROTA ${r.ad} · ${i + 1}/${k.rotalar.length}`, { fontFamily: MONO, fontSize: '13px', color: '#5FE3E8' });
     if (r.kerem) this.yazi(40, 172, r.kerem, { fontSize: '16px', color: '#FFD59A', wordWrap: { width: 460 } });
@@ -181,7 +183,7 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     ];
     const W = sutunlar.reduce((t, s) => t + s[1], 0);
     const g = this.add.graphics();
-    g.fillStyle(0x05070d, 0.85).fillRoundedRect(x, y, W, 70 + Math.max(1, this.tablo.length) * 26, 8);
+    g.fillStyle(zeminRengi('panel'), 0.85).fillRoundedRect(x, y, W, 70 + Math.max(1, this.tablo.length) * 26, 8);
     g.lineStyle(1, 0x5fe3e8, 0.4).strokeRoundedRect(x, y, W, 70 + Math.max(1, this.tablo.length) * 26, 8);
     const n = [g, this.add.text(x + 10, y + 6, 'VERİ TABLOSU', { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' })];
     let sx = x;
@@ -221,7 +223,7 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     const PH = 270;
     const g = this.ekle(this.add.graphics());
     PANELLER.forEach((x, i) => {
-      g.fillStyle(0x04080d, 0.9).fillRoundedRect(x, PY, PW, PH, 10);
+      g.fillStyle(zeminRengi('ekran'), 0.9).fillRoundedRect(x, PY, PW, PH, 10);
       g.lineStyle(1.5, 0x5fe3e8, 0.4).strokeRoundedRect(x, PY, PW, PH, 10);
       this.yazi(x + PW / 2, PY + 10, k.gozlemciler[i].ad, { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' }).setOrigin(0.5, 0);
     });
@@ -312,6 +314,8 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     const t = k.tanimlar[i];
     this.altAdimBaslat();
     this.tanimNo = i;
+    // Ipucu ekrandaki tanima gore gelir
+    this.ipucu.baglamAyarla(() => (t.ipuclari ? { anahtar: t.terim, ipuclari: t.ipuclari } : null));
     // Ilerleme: alti nokta
     const g = this.ekle(this.add.graphics());
     k.tanimlar.forEach((_, j) => {
@@ -404,13 +408,15 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     const k = veri.gorev;
     const s = k.senaryolar[i];
     this.altAdimBaslat();
+    // Ipucu senaryonun halka acisina gore gelir
+    this.ipucu.baglamAyarla(() => (s.ipuclari ? { anahtar: `senaryo ${i + 1}`, ipuclari: s.ipuclari } : null));
     this.yazi(40, 150, `SENARYO ${s.ad}`, { fontFamily: MONO, fontSize: '13px', color: '#5FE3E8' });
     this.yazi(40, 168, s.aciklama, { fontSize: '16px', color: '#D8F6FF' });
     const SOL = { x: 40, merkez: [250, 340], baslik: 'MERKEZ MODÜLE GÖRE' };
     const SAG = { x: 490, merkez: [700, 340], baslik: 'HALKAYA GÖRE (antenin gördüğü)' };
     const g = this.ekle(this.add.graphics());
     for (const p of [SOL, SAG]) {
-      g.fillStyle(0x04080d, 0.9).fillRoundedRect(p.x, 196, 420, 300, 10);
+      g.fillStyle(zeminRengi('ekran'), 0.9).fillRoundedRect(p.x, 196, 420, 300, 10);
       g.lineStyle(1.5, 0x5fe3e8, 0.4).strokeRoundedRect(p.x, 196, 420, 300, 10);
       this.yazi(p.x + 12, 204, p.baslik, { fontFamily: MONO, fontSize: '12px', color: '#5FE3E8' });
     }

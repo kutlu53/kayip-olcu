@@ -61,6 +61,7 @@ export function konusmaMetni(metin) {
     const sozcuk = SAYIDAN_SONRA[b];
     return `${d} ${sozcuk}${ek ? ekUydur(sozcuk, ek) : ''}${soru ? ` ${ekUydur(sozcuk + (ek ? ekUydur(sozcuk, ek) : ''), soru.trim())}` : ''}`;
   });
+  s = s.replace(/(\d)\s?°C/g, '$1 santigrat derece').replace(/°C/g, 'santigrat derece');
   s = s.replace(/(\d)\s?°/g, '$1 derece');
   s = s
     .replace(/≈/g, ' yaklaşık ')
@@ -93,16 +94,23 @@ export function sesleriYukle() {
   });
 }
 
-// tercih: ses adinda aranan sozcukler. yedek: tercih edilen ses yoksa ayni ses farkli hiz/perdeyle ayrissin
+// tercih: ses adinda aranan sozcukler. yedek: tercih edilen ses yoksa ayni ses farkli perdeyle ayrissin.
+// Okuma hizi butun karakterlerde ve butun bolumlerde aynidir (ayarlar.okumaHizi); karakterler yalnizca ses ve perdeyle
+// ayrisir (uygulama geri bildirimi, Aralik 2026: hiz bolum gecislerinde degismesin)
 const PROFILLER = {
-  Elif: { tercih: ['Emel', 'Filiz', 'Yelda', 'Seda'], hiz: 1, perde: 1.05, yedek: { hiz: 1, perde: 1.3 } },
-  Kerem: { tercih: ['Ahmet'], hiz: 1.12, perde: 1.1, yedek: { hiz: 1.2, perde: 1.15 } },
-  Feza: { tercih: ['Ahmet'], hiz: 0.95, perde: 0.92, yedek: { hiz: 0.92, perde: 0.9 } },
-  // ARGE: Tolga'nin mekanik tinisi; sistemler acildikca (guc) hizi ve perdesi dogallasir (CLAUDE.md §4, §10.2)
-  ARGE: { tercih: ['Tolga'], hiz: 0.9, perde: 0.75, yedek: { hiz: 0.9, perde: 0.7 } }
+  Elif: { tercih: ['Emel', 'Filiz', 'Yelda', 'Seda'], perde: 1.05, yedek: { perde: 1.3 } },
+  Kerem: { tercih: ['Ahmet'], perde: 1.1, yedek: { perde: 1.15 } },
+  Feza: { tercih: ['Ahmet'], perde: 0.92, yedek: { perde: 0.9 } },
+  // ARGE: Tolga'nin mekanik tinisi; sistemler acildikca (guc) perdesi dogallasir (CLAUDE.md §4, §10.2)
+  ARGE: { tercih: ['Tolga'], perde: 0.75, yedek: { perde: 0.7 } },
+  // Anlatici: yonergeleri, sorulari ve ara sahne basliklarini okuyan erkek ses
+  Anlatici: { tercih: ['Ahmet', 'Tolga'], perde: 1, yedek: { perde: 0.95 } }
 };
 
-export const ADLAR = { Elif: 'Elif', Kerem: 'Kerem', Feza: 'Dr. Feza', ARGE: 'ARGE' };
+export const OKUMA_HIZLARI = { yavas: 0.85, normal: 1, hizli: 1.15 };
+export const okumaHizi = () => OKUMA_HIZLARI[ayarlar.okumaHizi] || 1;
+
+export const ADLAR = { Elif: 'Elif', Kerem: 'Kerem', Feza: 'Dr. Feza', ARGE: 'ARGE', Anlatici: 'Anlatıcı' };
 
 export function sesSec(konusan) {
   const p = PROFILLER[konusan];
@@ -123,62 +131,90 @@ const bitti = () => {
   if (!konusuyor) muzikKis(false);
 };
 
-// kaynak: 'sahne' (ara sahne altyazisi) | 'bolum' (sag panel) | 'deneme' (ayarlar). kuyruk: oncekini kesmeden sona ekle.
-// sureMs verilirse metin o surede bitsin diye hiz gerektigi kadar artar (altyazi zamanlamasi)
+// kaynak: 'sahne' (ara sahne altyazisi) | 'bolum' (sag panel, yonerge, soru) | 'deneme' (ayarlar). kuyruk: oncekini kesmeden sona ekle.
 const okunurMu = (kaynak) => destek() && (kaynak === 'deneme' || !(ayarlar.sesliOkuma === 'kapali' || (kaynak === 'bolum' && ayarlar.sesliOkuma === 'sahneler')));
 
-// Konusanin sesi, hizi ve perdesi; okunamayacaksa null
-function okumaAyari(konusan, temiz, { sureMs = null, bozuk = false } = {}) {
+// Konusanin sesi, hizi ve perdesi; okunamayacaksa null. Hiz herkes icin aynidir: ara sahnede altyazi
+// sureye sigmazsa okuma hizlanmaz, panel uzar (CutsceneScene)
+function okumaAyari(konusan, temiz, { bozuk = false } = {}) {
   const p = PROFILLER[konusan];
   if (!p || !temiz) return null;
   if (!sesler.length) sesleriYukle();
   const { ses, tercihli } = sesSec(konusan);
   if (!ses) return null;
-  let { hiz, perde } = tercihli ? p : p.yedek;
-  if (konusan === 'ARGE') {
-    const n = guc();
-    hiz += n * 0.02;
-    perde = bozuk ? 0.55 : perde + n * 0.035;
-  }
-  // Turkce konusma motoru hiz 1'de saniyede ~14 harf okur
-  if (sureMs) hiz = Math.max(hiz, Math.min(1.45, temiz.length / (sureMs / 1000) / 14));
-  return { ses, hiz, perde };
+  let { perde } = tercihli ? p : p.yedek;
+  if (konusan === 'ARGE') perde = bozuk ? 0.55 : perde + guc() * 0.035;
+  return { ses, hiz: okumaHizi(), perde };
 }
+
+// Turkce konusma motoru hiz 1'de saniyede ~14 harf okur
+export const HARF_HIZI = 14;
+
+// Kuyrukta bekleyen okumalarin tahmini bitis ani (performance.now, ms): sirali replikler buna gore bekler
+let kuyrukBitisi = 0;
+const acikOkumalar = new Set();
+const simdi = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+export const kuyrukKalan = () => Math.max(0, kuyrukBitisi - simdi());
+// Baslamis ya da kuyrukta bekleyen okuma var mi (tahmin degil, tarayicinin bitti olayina gore)
+export const okumaSuruyor = () => acikOkumalar.size > 0;
 
 // Sirali replikler (DialogueSystem) bir sonrakine okuma bitmeden gecmesin: tahmini okuma suresi (ms), okunmayacaksa 0
-export function okumaSuresi(konusan, metin, { kaynak = 'bolum', sureMs = null } = {}) {
+export function okumaSuresi(konusan, metin, { kaynak = 'bolum' } = {}) {
   if (!okunurMu(kaynak)) return 0;
   const temiz = konusmaMetni(metin);
-  const a = okumaAyari(konusan, temiz, { sureMs });
-  return a ? Math.round((temiz.length / (14 * a.hiz)) * 1000) : 0;
+  const a = okumaAyari(konusan, temiz);
+  return a ? Math.round((temiz.length / (HARF_HIZI * a.hiz)) * 1000) : 0;
 }
 
-export function oku(konusan, metin, { sureMs = null, bozuk = false, kuyruk = false, kaynak = 'bolum' } = {}) {
-  if (!okunurMu(kaynak)) return;
+// Geri cagrilar (karaoke vurgusu icin): basladi(hiz), kelime(charIndex: okunan metinde sozcugun basi), bitti(kesildi).
+// bitti her durumda bir kez cagrilir: okuma bitti (kesildi = false), durduruldu ya da hic okunamadi (kesildi = true)
+export function oku(konusan, metin, { bozuk = false, kuyruk = false, kaynak = 'bolum', basladi = null, kelime = null, bitti: bittiCb = null } = {}) {
+  const sonlandi = (kesildi) => bittiCb && bittiCb(kesildi);
+  if (!okunurMu(kaynak)) return sonlandi(true);
   const temiz = konusmaMetni(metin);
-  const a = okumaAyari(konusan, temiz, { sureMs, bozuk });
-  if (!a) return;
+  const a = okumaAyari(konusan, temiz, { bozuk });
+  if (!a) return sonlandi(true);
   const { ses, hiz, perde } = a;
   if (!kuyruk) durdur();
+  const sure = (temiz.length / (HARF_HIZI * hiz)) * 1000;
+  kuyrukBitisi = Math.max(simdi(), kuyrukBitisi) + sure + 150;
   const u = new SpeechSynthesisUtterance(temiz);
   u.voice = ses;
   u.lang = ses.lang;
   u.rate = hiz;
   u.pitch = Math.min(2, Math.max(0, perde));
-  let basladi = false;
+  let basladiMi = false;
+  let bittiMi = false;
+  // Bazi tarayicilar cancel() sonrasi bekleyen okumalar icin olay gondermez: durdur() acik kalanlari kapatir
+  const kapat = (kesildi = true) => {
+    if (bittiMi) return;
+    bittiMi = true;
+    acikOkumalar.delete(kapat);
+    sonlandi(kesildi);
+  };
+  acikOkumalar.add(kapat);
   u.onstart = () => {
-    basladi = true;
+    basladiMi = true;
     konusuyor += 1;
     muzikKis(true);
+    if (basladi) basladi(hiz);
   };
-  u.onend = () => basladi && bitti();
+  if (kelime) u.onboundary = (e) => (!e.name || e.name === 'word') && kelime(e.charIndex);
+  u.onend = () => {
+    if (basladiMi) bitti();
+    kapat(!basladiMi);
+  };
   u.onerror = (e) => {
-    if (basladi) bitti();
+    if (basladiMi) bitti();
     // Cevrim ici ses (ag yok) baslayamadiysa bu oturumda birakilir, yerel sesle yeniden denenir
-    if (!basladi && !ses.localService && e.error !== 'interrupted' && e.error !== 'canceled') {
+    if (!basladiMi && !ses.localService && e.error !== 'interrupted' && e.error !== 'canceled') {
       bozukSesler.add(ses.name);
-      oku(konusan, metin, { sureMs, bozuk, kuyruk: true, kaynak });
+      bittiMi = true;
+      acikOkumalar.delete(kapat);
+      oku(konusan, metin, { bozuk, kuyruk: true, kaynak, basladi, kelime, bitti: bittiCb });
+      return;
     }
+    kapat();
   };
   speechSynthesis.speak(u);
 }
@@ -187,6 +223,8 @@ export function durdur() {
   if (!destek()) return;
   speechSynthesis.cancel();
   konusuyor = 0;
+  kuyrukBitisi = 0;
+  [...acikOkumalar].forEach((k) => k());
   muzikKis(false);
 }
 
@@ -197,6 +235,34 @@ export function sesleriDene() {
     ['ARGE', 'Ben ARGE. Sistemler yeniden çevrim içi.'],
     ['Elif', 'Beni duyuyor musun? 72 saatimiz var.'],
     ['Kerem', 'Stajyer! Kapsül saatte 500 km ile gidiyor, beni bulun!'],
-    ['Feza', 'Merhaba, ben Dr. Feza, yer kontrolden.']
+    ['Feza', 'Merhaba, ben Dr. Feza, yer kontrolden.'],
+    ['Anlatici', 'Her ekranda bir ölçüm var ama birimi kayıp.']
   ].forEach(([k, m]) => oku(k, m, { kuyruk: true, kaynak: 'deneme' }));
+}
+
+// ---------------- Karaoke vurgusu icin sozcuk eslemesi (saf fonksiyonlar, tests/SesliOkuma.test.js) ----------------
+// Ekrandaki metin ("7660 m/s") ile okunan metin ("7660 metre bölü saniye") farklidir. Her sozcugun okunan metindeki
+// baslangici, ekrandaki metnin o sozcuge kadarki kisminin okunusundan bulunur.
+export function sozcukHaritasi(metin) {
+  const liste = [];
+  const re = /\S+/g;
+  let m;
+  let enAz = 0;
+  while ((m = re.exec(metin))) {
+    const once = konusmaMetni(metin.slice(0, m.index));
+    const konusmaBas = Math.max(enAz, once.length ? once.length + 1 : 0);
+    liste.push({ bas: m.index, son: m.index + m[0].length, konusmaBas });
+    enAz = konusmaBas;
+  }
+  return liste;
+}
+
+// Okunan metinde charIndex'e gelindiginde ekrandaki metnin kacinci karakterine kadar vurgulanacagi
+export function vurguSonu(harita, charIndex) {
+  let son = 0;
+  for (const s of harita) {
+    if (s.konusmaBas > charIndex) break;
+    son = s.son;
+  }
+  return son;
 }
