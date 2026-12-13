@@ -63,12 +63,31 @@ export function diyalogPaneli(sahne, { x = 948, y = 80, genislik = 320, yuksekli
     // Anlatici ya da baska bir konusma oncede okunuyorsa ses kuyrukta bekler: mesguliyet kuyrugun sonuna kadar surer
     kap.argeMesgul = sahne.time.now + Math.max(metin.length * 26, okumaSuresi('ARGE', metin), kuyrukKalan()) + 400;
   };
+  // Telsizden konusan: Elif ya da (Bolum 7 gibi) Kerem. Etiket ve yazi rengi konusana gore degisir
+  const telsizKonusan = (kim) => {
+    const kerem = kim === 'Kerem';
+    elifAd.setText(aralikli(kerem ? 'TELSİZ · KEREM' : 'TELSİZ · K. ELİF')).setColor(kerem ? '#FFD59A' : '#D8F6FF');
+    elifYazi.setColor(kerem ? '#FFD59A' : '#D8F6FF');
+    elifResim.setVisible(!kerem);
+  };
   kap.elifSoyle = (metin) => {
+    telsizKonusan('Elif');
     daktilo(elifYazi, metin, 22);
     oku('Elif', metin, { kuyruk: true });
     // Elif'in yazisi okunup bitene kadar dolu sayilir (ipucu onerisi bunu bekler)
     kap.elifMesgul = sahne.time.now + Math.max(metin.length * 22, okumaSuresi('Elif', metin), kuyrukKalan()) + 400;
     sahne.tweens.add({ targets: elifResim, alpha: { from: 0.4, to: 1 }, duration: 300 });
+  };
+  // Kerem kendi (erkek) sesiyle konusur. goster: false ise yalnizca okunur (soz zaten bolum ekraninda yaziyor).
+  // Metnin basindaki "Kerem:" ve tirnaklar okunmaz
+  kap.keremSoyle = (metin, { goster = true } = {}) => {
+    const soz = metin.replace(/^Kerem:\s*/, '').replace(/^["“](.*)["”]$/s, '$1');
+    if (goster) {
+      telsizKonusan('Kerem');
+      daktilo(elifYazi, soz, 22);
+    }
+    oku('Kerem', soz, { kuyruk: true });
+    kap.keremMesgul = sahne.time.now + Math.max(goster ? soz.length * 22 : 0, okumaSuresi('Kerem', soz), kuyrukKalan()) + 400;
   };
   // fn verilirse ipucu dugmesi gorunur (Elif'in 3 kademeli ipucu sistemi bolumlerde baglanacak)
   kap.ipucuAyarla = (fn) => {
@@ -80,6 +99,8 @@ export function diyalogPaneli(sahne, { x = 948, y = 80, genislik = 320, yuksekli
     okumaDurdur();
     kap.elifMesgul = 0;
     kap.argeMesgul = 0;
+    kap.keremMesgul = 0;
+    telsizKonusan('Elif');
     for (const y of [argeYazi, elifYazi]) {
       if (y.daktilo) y.daktilo.remove(false);
       y.setText('');

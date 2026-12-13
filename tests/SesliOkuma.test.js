@@ -59,3 +59,77 @@ describe('Karaoke sözcük eşlemesi', () => {
     for (let i = 1; i < h.length; i++) expect(h[i].konusmaBas).toBeGreaterThanOrEqual(h[i - 1].konusmaBas);
   });
 });
+
+import { sesCinsiyeti, sesSecListeden, perdeHesapla, PROFILLER } from '../src/systems/SesliOkuma.js';
+
+// Cihazlarda gorulen Turkce ses listeleri (ad, yerel mi)
+const ses = (name, localService = true) => ({ name, lang: 'tr-TR', localService });
+const CIHAZLAR = {
+  edge: [ses('Microsoft Tolga - Turkish (Turkey)'), ses('Microsoft Ahmet Online (Natural) - Turkish (Turkey)', false), ses('Microsoft Emel Online (Natural) - Turkish (Turkey)', false)],
+  windowsChrome: [ses('Microsoft Tolga - Turkish (Turkey)')],
+  mac: [ses('Yelda')],
+  android: [ses('Türkçe Türkiye')],
+  linux: [ses('Turkish')]
+};
+
+describe('Ses cinsiyeti', () => {
+  it('bilinen sesleri adından tanır', () => {
+    expect(sesCinsiyeti('Microsoft Tolga - Turkish (Turkey)')).toBe('erkek');
+    expect(sesCinsiyeti('Microsoft Ahmet Online (Natural) - Turkish (Turkey)')).toBe('erkek');
+    expect(sesCinsiyeti('Microsoft Emel Online (Natural) - Turkish (Turkey)')).toBe('kadin');
+    expect(sesCinsiyeti('Yelda')).toBe('kadin');
+    expect(sesCinsiyeti('Yelda (Enhanced)')).toBe('kadin');
+    expect(sesCinsiyeti('Turkish female')).toBe('kadin');
+    expect(sesCinsiyeti('Turkish male')).toBe('erkek');
+    expect(sesCinsiyeti('eSpeak Turkish')).toBe('erkek');
+    expect(sesCinsiyeti('Turkish+f2')).toBe('kadin');
+  });
+  it('adı bilinmeyen Google sesini kadın sayar', () => {
+    expect(sesCinsiyeti('Türkçe Türkiye')).toBe('kadin');
+    expect(sesCinsiyeti('tr-tr-x-abc-local')).toBe('kadin');
+  });
+});
+
+describe('Karakterlere ses seçimi', () => {
+  it('her karakterin bir cinsiyeti var: Elif kadın, ötekiler erkek', () => {
+    expect(PROFILLER.Elif.cinsiyet).toBe('kadin');
+    for (const k of ['Kerem', 'Feza', 'ARGE', 'Anlatici']) expect(PROFILLER[k].cinsiyet).toBe('erkek');
+  });
+  it('Edge: anlatıcı Ahmet, Elif Emel, ARGE Tolga; hepsi kendi cinsiyetinde', () => {
+    const l = CIHAZLAR.edge;
+    expect(sesSecListeden(l, 'Anlatici').ses.name).toMatch(/Ahmet/);
+    expect(sesSecListeden(l, 'Elif').ses.name).toMatch(/Emel/);
+    expect(sesSecListeden(l, 'ARGE').ses.name).toMatch(/Tolga/);
+    for (const k of Object.keys(PROFILLER)) expect(sesSecListeden(l, k).uyumlu).toBe(true);
+  });
+  it('Edge çevrim dışı (yalnızca Tolga): erkekler Tolga, Elif perdeyle', () => {
+    const l = CIHAZLAR.windowsChrome;
+    expect(sesSecListeden(l, 'Anlatici')).toMatchObject({ uyumlu: true });
+    expect(sesSecListeden(l, 'Kerem')).toMatchObject({ uyumlu: true });
+    expect(sesSecListeden(l, 'Elif')).toMatchObject({ uyumlu: false });
+    expect(perdeHesapla('Elif', false)).toBeGreaterThan(1.3);
+  });
+  it('Mac / Android (yalnızca kadın ses): anlatıcı ve erkek karakterler kalın perdeyle', () => {
+    for (const l of [CIHAZLAR.mac, CIHAZLAR.android]) {
+      expect(sesSecListeden(l, 'Elif').uyumlu).toBe(true);
+      for (const k of ['Anlatici', 'Kerem', 'Feza', 'ARGE']) {
+        const s = sesSecListeden(l, k);
+        expect(s.ses).toBeTruthy();
+        expect(s.uyumlu).toBe(false);
+        expect(perdeHesapla(k, s.uyumlu)).toBeLessThan(0.75);
+      }
+    }
+  });
+  it('Linux eSpeak (erkek): anlatıcı kendi sesinde', () => {
+    expect(sesSecListeden(CIHAZLAR.linux, 'Anlatici').uyumlu).toBe(true);
+  });
+  it('aynı sesi paylaşan erkekler perdeyle ayrışır; perde tarayıcı sınırında', () => {
+    for (const uyumlu of [true, false]) {
+      const p = ['Kerem', 'Anlatici', 'Feza', 'ARGE'].map((k) => perdeHesapla(k, uyumlu));
+      expect(new Set(p).size).toBe(4);
+      for (const x of p) expect(x).toBeGreaterThanOrEqual(0.3);
+    }
+    expect(perdeHesapla('ARGE', true, { bozuk: true })).toBeLessThan(perdeHesapla('ARGE', true, { gucDegeri: 7 }));
+    expect(perdeHesapla('ARGE', true, { gucDegeri: 7 })).toBeLessThanOrEqual(2);
+  });
+});

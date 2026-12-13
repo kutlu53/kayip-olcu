@@ -13,7 +13,8 @@ export function sablonDoldur(metin) {
     });
 }
 
-// Sirali replikler: [{ kim: 'ARGE' | 'Elif', metin, bekle }]. Yeni bir dizi oncekini iptal eder
+// Sirali replikler: [{ kim: 'ARGE' | 'Elif' | 'Kerem', metin, bekle, goster }]. Yeni bir dizi oncekini iptal eder.
+// Her konusan kendi cinsiyetinde sesle okunur (SesliOkuma.js PROFILLER)
 export class Diyalog {
   constructor(sahne, panel) {
     this.sahne = sahne;
@@ -22,13 +23,15 @@ export class Diyalog {
   }
 
   // Dogrudan konusma, siradaki (oynat ile kurulmus) replikleri iptal eder: oyuncuya verilen yanit ezilmesin
-  soyle(kim, metin, siradan = false) {
+  // Kerem: goster false ise yalnizca sesi duyulur (sozu bolum ekraninda zaten yaziyor), yoksa telsizde yazar
+  soyle(kim, metin, siradan = false, { goster = true } = {}) {
     if (!siradan) {
       this.durdur();
       okumaDurdur();
     }
     const m = sablonDoldur(metin);
     if (kim === 'ARGE') this.panel.argeSoyle(m);
+    else if (kim === 'Kerem') this.panel.keremSoyle(m, { goster });
     else this.panel.elifSoyle(m);
   }
 
@@ -38,7 +41,7 @@ export class Diyalog {
     let t = 0;
     for (const r of replikler) {
       const sure = t;
-      this.zamanlayicilar.push(this.sahne.time.delayedCall(sure, () => this.soyle(r.kim, r.metin, true)));
+      this.zamanlayicilar.push(this.sahne.time.delayedCall(sure, () => this.soyle(r.kim, r.metin, true, r)));
       const yazma = r.bekle !== undefined ? r.bekle : 900 + r.metin.length * 30;
       const okuma = okumaSuresi(r.kim, sablonDoldur(r.metin));
       t += Math.max(yazma, okuma ? okuma + 400 : 0);
@@ -49,7 +52,7 @@ export class Diyalog {
   // Gecikmeli replik: ayni konusanin onceki cumlesi okunup bitince gelir; adim degisince (durdur) iptal edilir.
   // Dondurdugu sure (ms) replik gelene kadar gecen zamandir
   sonra(ms, kim, metin) {
-    const mesgul = (kim === 'ARGE' ? this.panel.argeMesgul : this.panel.elifMesgul) || 0;
+    const mesgul = ({ ARGE: this.panel.argeMesgul, Kerem: this.panel.keremMesgul }[kim] ?? this.panel.elifMesgul) || 0;
     ms = Math.max(ms, mesgul - this.sahne.time.now);
     const z = this.sahne.time.delayedCall(ms, () => {
       this.zamanlayicilar = this.zamanlayicilar.filter((x) => x !== z);

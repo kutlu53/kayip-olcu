@@ -84,7 +84,10 @@ export default class Level6KimHareketEdiyor extends BolumTemel {
     this.ipucu.baglamAyarla(() => (r.ipuclari ? { anahtar: `rota ${r.ad}`, ipuclari: r.ipuclari } : null));
     this.tabloCiz();
     this.yazi(40, 152, `ROTA ${r.ad} · ${i + 1}/${k.rotalar.length}`, { fontFamily: MONO, fontSize: '13px', color: '#5FE3E8' });
-    if (r.kerem) this.yazi(40, 172, r.kerem, { fontSize: '16px', color: '#FFD59A', wordWrap: { width: 460 } });
+    if (r.kerem) {
+      this.yazi(40, 172, r.kerem, { fontSize: '16px', color: '#FFD59A', wordWrap: { width: 460 } });
+      this.diyalog.soyle('Kerem', r.kerem, true, { goster: false });
+    }
     const saat = this.yazi(40, 222, 'Saat: 0 s', { fontFamily: MONO, fontSize: '15px', color: '#D8F6FF' });
     const sayac = this.yazi(200, 222, 'Yol sayacı: 0 m', { fontFamily: MONO, fontSize: '15px', color: SKALER });
 

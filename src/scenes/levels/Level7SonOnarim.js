@@ -128,7 +128,8 @@ export default class Level7SonOnarim extends BolumTemel {
       );
     });
     n(dugme(this, 840, 590, 'Kaydet', () => this.kaydet(i, cevap), { genislik: 120, yukseklik: 52, birincil: true, boyut: 17 }));
-    if (parca.kerem) this.diyalog.soyle('Elif', parca.kerem.replace('Kerem: ', 'Kerem diyor ki: '));
+    // Kerem'in iddiasi telsizden kendi (erkek) sesiyle gelir
+    if (parca.kerem) this.diyalog.soyle('Kerem', parca.kerem);
     this.anlat(okunacak);
   }
 
@@ -198,7 +199,8 @@ export default class Level7SonOnarim extends BolumTemel {
 
   // ---------------- GOREV: onarim modulleri ----------------
   gorev() {
-    const k = veri.gorev;
+    // Parcalar karisik sirada: ilk uc parca hep oteleme-donme-titresim diye dizilmesin
+    const k = (this.gorevVeri = { ...veri.gorev, parcalar: karistir(veri.gorev.parcalar) });
     this.adimBaslat({ no: 2, baslik: k.baslik, ipuclari: k.ipuclari, ad: 'gorev' });
     this.yonerge(k.yonerge);
     this.kivilcim = this.ekle(kivilcimYayici(this, 0, 0));
@@ -244,7 +246,7 @@ export default class Level7SonOnarim extends BolumTemel {
   }
 
   modulKontrol() {
-    const k = veri.gorev;
+    const k = this.gorevVeri;
     const eksik = this.secimler.filter((s, i) => !this.sabit[i] && s.size === 0).length;
     if (eksik) return this.diyalog.soyle('ARGE', doldur(k.eksik, { sayi: eksik }));
     const yanlis = [];

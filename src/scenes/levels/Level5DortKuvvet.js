@@ -152,7 +152,7 @@ export default class Level5DortKuvvet extends BolumTemel {
       });
       return kap;
     });
-    const kuvvetCipleri = k.kartlar.map((id, j) =>
+    const kuvvetCipleri = karistir(k.kartlar).map((id, j) =>
       this.ekle(
         cip(this, 125 + j * 172, 470, kuvvetAdi(id).replace(' kuvvet', ''), (c) => {
           if (secOlay !== null) return ata(secOlay, id);

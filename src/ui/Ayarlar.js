@@ -105,9 +105,21 @@ export function ayarlarAc(sahne) {
     sesleriYukle().then((liste) => {
       if (!bilgi.active) return;
       if (!liste.length) return bilgi.setText('Bu cihazda Türkçe ses yok: konuşmalar yalnızca altyazıyla gösterilir.');
-      const ad = (k) => sesAdi(sesSec(k).ses);
-      bilgi.setText(`Anlatıcı: ${ad('Anlatici')} · Elif: ${ad('Elif')} · Kerem, Feza: ${ad('Kerem')} · ARGE: ${ad('ARGE')}
-Çevrim içi sesler internet yoksa yerel sese geçer.`);
+      // Karakterin cinsiyetinden ses yoksa karsi cinsiyetten ses perdeyle okunur: ogretmen bunu gorsun
+      const secim = (k) => sesSec(k);
+      const ad = (k) => {
+        const s = secim(k);
+        return `${sesAdi(s.ses)}${s.ses && !s.uyumlu ? ' (perdeyle)' : ''}`;
+      };
+      const erkekYok = ['Anlatici', 'Kerem'].some((k) => !secim(k).uyumlu);
+      const kadinYok = !secim('Elif').uyumlu;
+      const not = erkekYok
+        ? 'Bu cihazda Türkçe erkek sesi yok: erkek karakterler perdesi kalınlaştırılmış sesle okunur. Edge tarayıcısında erkek ses (Ahmet) var.'
+        : kadinYok
+          ? 'Bu cihazda Türkçe kadın sesi yok: Elif perdesi inceltilmiş sesle okunur. Edge tarayıcısında kadın ses (Emel) var.'
+          : 'Çevrim içi sesler internet yoksa yerel sese geçer.';
+      bilgi.setText(`Anlatıcı: ${ad('Anlatici')} · Elif: ${ad('Elif')} · Kerem: ${ad('Kerem')} · Feza: ${ad('Feza')} · ARGE: ${ad('ARGE')}
+${not}`);
     });
   }, { genislik: 920, yukseklik: 700 });
 }

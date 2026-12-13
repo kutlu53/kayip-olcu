@@ -94,33 +94,70 @@ export function sesleriYukle() {
   });
 }
 
-// tercih: ses adinda aranan sozcukler. yedek: tercih edilen ses yoksa ayni ses farkli perdeyle ayrissin.
+// Her karakter kendi cinsiyetinde sesle okunur (karar, 13 Aralik 2026): Elif kadin; Kerem, Dr. Feza ve anlatici erkek;
+// ARGE erkek tinili makine sesi. tercih: ses adinda aranan sozcukler (sirayla). perde: o cinsiyetten bir seste perde.
+// Cihazda o cinsiyetten ses yoksa karsi cinsiyetten ses perdeyle yaklastirilir (PERDE_CEVIR).
 // Okuma hizi butun karakterlerde ve butun bolumlerde aynidir (ayarlar.okumaHizi); karakterler yalnizca ses ve perdeyle
 // ayrisir (uygulama geri bildirimi, Aralik 2026: hiz bolum gecislerinde degismesin)
-const PROFILLER = {
-  Elif: { tercih: ['Emel', 'Filiz', 'Yelda', 'Seda'], perde: 1.05, yedek: { perde: 1.3 } },
-  Kerem: { tercih: ['Ahmet'], perde: 1.1, yedek: { perde: 1.15 } },
-  Feza: { tercih: ['Ahmet'], perde: 0.92, yedek: { perde: 0.9 } },
+export const PROFILLER = {
+  Elif: { cinsiyet: 'kadin', tercih: ['Emel', 'Yelda', 'Filiz', 'Seda'], perde: 1.05 },
+  Kerem: { cinsiyet: 'erkek', tercih: ['Ahmet', 'Tolga'], perde: 1.12 },
+  Feza: { cinsiyet: 'erkek', tercih: ['Ahmet', 'Tolga'], perde: 0.9 },
   // ARGE: Tolga'nin mekanik tinisi; sistemler acildikca (guc) perdesi dogallasir (CLAUDE.md §4, §10.2)
-  ARGE: { tercih: ['Tolga'], perde: 0.75, yedek: { perde: 0.7 } },
+  ARGE: { cinsiyet: 'erkek', tercih: ['Tolga', 'Ahmet'], perde: 0.75 },
   // Anlatici: yonergeleri, sorulari ve ara sahne basliklarini okuyan erkek ses
-  Anlatici: { tercih: ['Ahmet', 'Tolga'], perde: 1, yedek: { perde: 0.95 } }
+  Anlatici: { cinsiyet: 'erkek', tercih: ['Ahmet', 'Tolga'], perde: 1 }
 };
+// Ses karakterin cinsiyetinden degilse perde carpani: kadin sesi kalinlasir, erkek sesi incelir
+export const PERDE_CEVIR = { erkek: 0.62, kadin: 1.4 };
 
 export const OKUMA_HIZLARI = { yavas: 0.85, normal: 1, hizli: 1.15 };
 export const okumaHizi = () => OKUMA_HIZLARI[ayarlar.okumaHizi] || 1;
 
 export const ADLAR = { Elif: 'Elif', Kerem: 'Kerem', Feza: 'Dr. Feza', ARGE: 'ARGE', Anlatici: 'Anlatıcı' };
 
-export function sesSec(konusan) {
+// Web Speech API sesin cinsiyetini bildirmez: bilinen Turkce seslerin adina bakilir (saf fonksiyon, tests/SesliOkuma.test.js).
+// Windows: Tolga (erkek, yerel). Edge cevrim ici: Ahmet (erkek), Emel (kadin). macOS / iOS: Yelda (kadin).
+// Linux / Pardus eSpeak: varsayilan varyanti erkek ("+f1".."+f5" kadin). Adi bilinmeyen ses (Android ve ChromeOS'ta
+// Google sesleri) kadin sayilir: bu cihazlarin varsayilan Turkce sesi kadindir.
+const KADIN_ADLARI = ['emel', 'yelda', 'filiz', 'seda', 'female', 'woman', 'kadın'];
+const ERKEK_ADLARI = ['tolga', 'ahmet', 'cem', 'erkek'];
+export function sesCinsiyeti(ad) {
+  const a = String(ad || '').toLocaleLowerCase('tr');
+  if (KADIN_ADLARI.some((k) => a.includes(k)) || /\+f\d/.test(a)) return 'kadin';
+  if (ERKEK_ADLARI.some((k) => a.includes(k)) || /\bmale\b/.test(a) || /\+m\d/.test(a)) return 'erkek';
+  if (/google|tr-tr-x-|türkçe/.test(a)) return 'kadin';
+  if (/espeak|turkish|^tr$/.test(a)) return 'erkek';
+  return 'kadin';
+}
+
+// Konusana ses secimi (saf fonksiyon): once tercih edilen adlar, sonra karakterin cinsiyetinden herhangi bir ses
+// (yerel ses once: internet kesilince degismesin), en son karsi cinsiyetten ses (uyumlu: false, perde cevrilir).
+export function sesSecListeden(liste, konusan) {
   const p = PROFILLER[konusan];
   if (!p) return { ses: null };
-  const uygun = sesler.filter((v) => !bozukSesler.has(v.name) && (v.localService || cevrimici()));
+  const kucuk = (s) => s.toLocaleLowerCase('tr');
   for (const t of p.tercih) {
-    const v = uygun.find((x) => x.name.toLocaleLowerCase('tr').includes(t.toLocaleLowerCase('tr')));
-    if (v) return { ses: v, tercihli: true };
+    const v = liste.find((x) => kucuk(x.name).includes(kucuk(t)));
+    if (v) return { ses: v, tercihli: true, uyumlu: sesCinsiyeti(v.name) === p.cinsiyet };
   }
-  return { ses: uygun.find((v) => v.localService) || uygun[0] || null, tercihli: false };
+  const ayni = liste.filter((v) => sesCinsiyeti(v.name) === p.cinsiyet);
+  const v = ayni.find((x) => x.localService) || ayni[0];
+  if (v) return { ses: v, tercihli: false, uyumlu: true };
+  return { ses: liste.find((x) => x.localService) || liste[0] || null, tercihli: false, uyumlu: false };
+}
+
+export function sesSec(konusan) {
+  return sesSecListeden(sesler.filter((v) => !bozukSesler.has(v.name) && (v.localService || cevrimici())), konusan);
+}
+
+// Karakterin perdesi: ses karakterin cinsiyetinden degilse cevrilir; ARGE bozukken kalinlasir, guc arttikca dogallasir
+export function perdeHesapla(konusan, uyumlu, { bozuk = false, gucDegeri = 0 } = {}) {
+  const p = PROFILLER[konusan];
+  const carpan = uyumlu ? 1 : PERDE_CEVIR[p.cinsiyet];
+  let perde = p.perde;
+  if (konusan === 'ARGE') perde = bozuk ? 0.55 : perde + gucDegeri * 0.035;
+  return Math.min(2, Math.max(0.3, perde * carpan));
 }
 
 export const sesAdi = (v) => (v ? `${v.name.replace(/^Microsoft /, '').replace(/ - .*$/, '').replace(/ Online \(Natural\)/, '')}${v.localService ? '' : ' (çevrim içi)'}` : 'yok');
@@ -140,11 +177,9 @@ function okumaAyari(konusan, temiz, { bozuk = false } = {}) {
   const p = PROFILLER[konusan];
   if (!p || !temiz) return null;
   if (!sesler.length) sesleriYukle();
-  const { ses, tercihli } = sesSec(konusan);
+  const { ses, uyumlu } = sesSec(konusan);
   if (!ses) return null;
-  let { perde } = tercihli ? p : p.yedek;
-  if (konusan === 'ARGE') perde = bozuk ? 0.55 : perde + guc() * 0.035;
-  return { ses, hiz: okumaHizi(), perde };
+  return { ses, hiz: okumaHizi(), perde: perdeHesapla(konusan, uyumlu, { bozuk, gucDegeri: konusan === 'ARGE' ? guc() : 0 }) };
 }
 
 // Turkce konusma motoru hiz 1'de saniyede ~14 harf okur
@@ -182,7 +217,7 @@ export function oku(konusan, metin, { bozuk = false, kuyruk = false, kaynak = 'b
   u.voice = ses;
   u.lang = ses.lang;
   u.rate = hiz;
-  u.pitch = Math.min(2, Math.max(0, perde));
+  u.pitch = perde;
   let basladiMi = false;
   let bittiMi = false;
   // Bazi tarayicilar cancel() sonrasi bekleyen okumalar icin olay gondermez: durdur() acik kalanlari kapatir
@@ -234,7 +269,7 @@ export function sesleriDene() {
   [
     ['ARGE', 'Ben ARGE. Sistemler yeniden çevrim içi.'],
     ['Elif', 'Beni duyuyor musun? 72 saatimiz var.'],
-    ['Kerem', 'Stajyer! Kapsül saatte 500 km ile gidiyor, beni bulun!'],
+    ['Kerem', 'Stajyer! Kapsül saatte 250 km ile gidiyor, beni bulun!'],
     ['Feza', 'Merhaba, ben Dr. Feza, yer kontrolden.'],
     ['Anlatici', 'Her ekranda bir ölçüm var ama birimi kayıp.']
   ].forEach(([k, m]) => oku(k, m, { kuyruk: true, kaynak: 'deneme' }));

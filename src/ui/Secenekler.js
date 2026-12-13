@@ -1,9 +1,12 @@
 import { YAZI } from './tipografi.js';
 import { durdur as okumaDurdur } from '../systems/SesliOkuma.js';
 import { zemin as zeminRengi } from '../config/colors.js';
+import { karistir } from '../art/Rastgele.js';
 
 // Tahmin kartlari: secilen kart vurgulanir; "Yanlis!" gosterilmez, sonuc deneyde gorulur (CLAUDE.md §6)
-export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, yukseklik = 56 } = {}) {
+// Siralama her acilista karisir (dogru cevap hep ayni harfte olmasin); harfler karistirdiktan sonra verilir. ?sabit=1 sabit sira.
+export function secenekler(sahne, x, y, soru, liste, secildi, { genislik = 620, yukseklik = 56, karisik = true } = {}) {
+  liste = karisik ? karistir(liste) : liste;
   const kap = sahne.add.container(0, 0);
   const soruYazi = sahne.add.text(x, y, soru, { fontFamily: YAZI, fontSize: '20px', color: '#EEF3F7', wordWrap: { width: genislik } });
   kap.add(soruYazi);

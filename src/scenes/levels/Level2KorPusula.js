@@ -39,7 +39,9 @@ export default class Level2KorPusula extends BolumTemel {
       else this.gorev();
     } else {
       this.kesif1();
-      this.diyalog.oynat(veri.giris);
+      // Kerem'in telsiz cumlesi kendi sesiyle, ARGE ile Elif'in arasinda duyulur (yazisi video altinda)
+      const [ilk, ...kalan] = veri.giris;
+      this.diyalog.oynat([ilk, { kim: 'Kerem', metin: veri.kesif1.kerem, goster: false }, ...kalan]);
     }
   }
 
@@ -126,6 +128,7 @@ export default class Level2KorPusula extends BolumTemel {
     const yonGelsin = () => {
       asama = 'yonlu';
       keremYazi.setText(`Kerem: "${k.yonGeldi}"`);
+      this.diyalog.soyle('Kerem', k.yonGeldi, true, { goster: false });
       this.yonerge(k.yonergeYonlu);
       okCiz(ciz, radar.cx, radar.cy, radar.cx + ux * 110, radar.cy + uy * 110, STILLER.vektor);
       this.yazi(radar.cx + ux * 60 + 14, radar.cy + uy * 60 + 4, `${k.surat} km/h · ${k.yonAdi}`, { fontSize: '14px', fontStyle: 'bold', color: VEKTOR, backgroundColor: 'rgba(5,7,13,0.8)', padding: { x: 4, y: 2 } });
@@ -293,7 +296,7 @@ export default class Level2KorPusula extends BolumTemel {
     this.hedef = [this.radar.cx + ux * 250 * this.radar.olcek, this.radar.cy + uy * 250 * this.radar.olcek];
     this.ekle(this.add.image(...this.hedef, tibbiKapsulDokusu(this, 'KURTARMA')).setScale(0.18));
     this.rotaG = this.ekle(this.add.graphics());
-    this.kartlar = k.nicelikler.map((n, j) => this.etiketKarti(n, 125 + (j % 2) * 175, 200 + Math.floor(j / 2) * 64));
+    this.kartlar = karistir(k.nicelikler).map((n, j) => this.etiketKarti(n, 125 + (j % 2) * 175, 200 + Math.floor(j / 2) * 64));
     // Ipucu: rota saptiysa hala yanlis etiketli ilk nicelik, yoksa en son dokunulan nicelik icin gelir
     this.sonKart = null;
     this.hataliKartlar = [];
@@ -410,6 +413,7 @@ export default class Level2KorPusula extends BolumTemel {
     video.olay('ac');
     this.guncelleyiciler.push((z) => video.guncelle(z));
     const keremYazi = this.yazi(40, 418, `Kerem: "${k.kerem}"`, { fontSize: '18px', color: '#FFD59A', wordWrap: { width: 350 } });
+    this.diyalog.soyle('Kerem', k.kerem, true, { goster: false });
     const html = `<form class="giris" style="width:350px"><textarea name="metin" rows="3" maxlength="200" style="box-sizing:border-box;width:100%;font-size:19px;padding:10px;color:#EEF3F7;background:rgba(11,20,38,.95);border:2px solid #5FE3E8;border-radius:10px;font-family:inherit" placeholder="Sürat ile hız arasındaki fark…"></textarea><button type="submit">Kerem'e gönder</button></form>`;
     const form = this.ekle(this.add.dom(215, 548).createFromHTML(html));
     const alan = form.node.querySelector('textarea');
@@ -427,10 +431,12 @@ export default class Level2KorPusula extends BolumTemel {
       form.destroy();
       this.defterYaz({ tur: 'karsilastirma', metin, onay: 'beklemede' });
       keremYazi.setText(`Kerem: "${k.keremKabul}"`);
+      this.diyalog.soyle('Kerem', k.keremKabul, true, { goster: false });
       video.olay('netles');
       const yildiz = this.gorevHata === 0 ? 3 : this.gorevHata <= 2 ? 2 : 1;
       this.yazi(212, 560, '★'.repeat(yildiz) + '☆'.repeat(3 - yildiz), { fontSize: '40px', color: '#FFD79A' }).setOrigin(0.5);
-      this.time.delayedCall(4200, () => this.bitir(yildiz));
+      // Kerem'in sevinci okunup bitmeden bolum kapanmasin
+      this.time.delayedCall(Math.max(4200, (this.diyalog.panel.keremMesgul || 0) - this.time.now + 300), () => this.bitir(yildiz));
     });
   }
 }
